@@ -1,0 +1,25 @@
+{
+  "name": "@elise/ai-assistant",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fake": "./src/fake.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/ai-guard": "workspace:*",
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.19",
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "@elise/local": "workspace:*"
+  }
+}

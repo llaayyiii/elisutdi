@@ -1,0 +1,11 @@
+# packages/chain
+
+Akses kontrak ELISE yang bertipe, untuk service dan browser.
+
+- `src/abi/*`: ABI **dihasilkan** dari `contracts/out` (`pnpm abi`), bukan ditulis tangan. `test/abi.test.ts` gagal kalau basi.
+- `connect(rpcUrl, chainId)`, `send(conn, account, call)`: simulasi dulu lalu kirim, sehingga revert kontrak muncul sebagai nama error (`revertName`). Semua `send` dari satu akun di satu chain dalam satu proses dikirim berurutan (antrean per kunci), jadi modul berbeda yang memegang kunci yang sama (misalnya laporan, ijazah, dan buku bayar kampus) tidak pernah memakai nonce yang sama. Batas gas diberi cadangan 50% di atas estimasi, karena transaksi pihak lain bisa masuk lebih dulu dan membuat panggilan yang sama lebih mahal (misalnya reveal kedua dalam satu putaran juga menetapkan status).
+- `ConsortiumDeployment`, `PublicDeployment`: bentuk JSON hasil `Deploy.s.sol` (termasuk `fees` untuk `FeeSchedule`, `objections` untuk `ObjectionRegistry`, dan `cards` untuk `StudentCardRegistry`); `@elise/chain/node` membacanya dari file.
+- `governance.ts`: templat usulan dewan yang tetap (`TEMPLATES`, `templateArgs`, `encodeTemplate`; termasuk `registerProgram` "Daftarkan prodi baru" dengan `isProgramCode`), `decodeCall` (calldata usulan mana pun → kontrak, fungsi, argumen, ringkasan berbahasa Indonesia; yang tidak dikenal ditampilkan mentah), `reasonHash` (= `descriptionHash`), `readGovernance(client, dep)` (semua usulan beserta status, langkah, dan waktunya; riwayat jeda beserta hash alasan yang ditempel di input transaksi `pause()`; kewenangan sekarang: anggota dan ambang dewan, kunci per prodi, pemegang peran, guardian, status jeda, masa berlaku maksimum KTM) dan `attachReasons` (menggabungkan teks alasan yang dipublikasikan dan meng-hash-nya ulang, serta menamai prodi yang didaftarkan dewan dari kode yang dipublikasikan setelah `keccak256(kode)` dicek sama dengan `programId`; `verifiedPrograms`). Dipakai `services/governance` dan portal.
+- `send(…, {dataSuffix})`: byte tambahan setelah calldata (diabaikan kontrak, tersimpan di transaksi).
+- **Tidak pernah membaca kunci.** Setiap service memberikan akunnya sendiri.
+- `CARD_STATE`: urutan enum `StudentCardRegistry.State` (`TIDAK_ADA`, `AKTIF`, `KEDALUWARSA`, `DICABUT`, `DIGANTIKAN`).

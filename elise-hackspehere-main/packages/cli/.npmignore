@@ -1,0 +1,8 @@
+src/
+test/
+scripts/
+build.ts
+tsconfig.json
+.data/
+*.tsbuildinfo
+.env*

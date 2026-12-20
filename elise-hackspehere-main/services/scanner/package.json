@@ -1,0 +1,21 @@
+{
+  "name": "@elise/scanner",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/ai-guard": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.19"
+  },
+  "devDependencies": {
+    "@elise/ai-assistant": "workspace:*"
+  }
+}

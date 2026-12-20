@@ -1,0 +1,193 @@
+// The student view of /beranda and its "Needs attention" notices (lib/student-notices.ts).
+import { defineMessages } from '../../core.ts'
+
+export default defineMessages({
+  en: {
+    'mahasiswa.home.greeting': 'Hi, {name}',
+    'mahasiswa.home.stat.latest': 'Latest status',
+    'mahasiswa.home.stat.notReported': 'Not reported yet',
+    'mahasiswa.home.stat.proofs': 'Proofs available',
+    'mahasiswa.home.stat.proofsHint': 'of {count} courses',
+    'mahasiswa.home.stat.graduation': 'Graduation (yudisium)',
+    'mahasiswa.home.stat.gpa': 'GPA {gpa}',
+    'mahasiswa.home.stat.notYet': 'Not yet',
+    'mahasiswa.home.stat.waitingCampus': 'waiting for the campus',
+    'mahasiswa.home.stat.diploma': 'Diploma',
+    'mahasiswa.home.stat.diplomaNo': 'Diploma #{id}',
+    'mahasiswa.home.stat.diplomaActive': 'active, ready to share',
+    'mahasiswa.home.stat.diplomaLater': 'issued after a verified report',
+    'mahasiswa.home.shortcut.grades': 'Grades & proofs',
+    'mahasiswa.home.shortcut.gradesBody': 'Copy a proof link for each course.',
+    'mahasiswa.home.shortcut.diploma': 'My diploma',
+    'mahasiswa.home.shortcut.diplomaBody': 'Choose which courses to show, then share.',
+    'mahasiswa.home.shortcut.card': 'My student ID',
+    'mahasiswa.home.shortcut.cardBody': 'The card, its QR code, and what it shows.',
+    'mahasiswa.home.shortcut.verify': 'Try checking a proof',
+    'mahasiswa.home.shortcut.verifyBody': 'See what an employer sees.',
+    'mahasiswa.home.notice.unreadable': 'Your academic records could not be read',
+    'mahasiswa.home.notice.differs': '{semester}: data differs',
+    'mahasiswa.home.notice.differsDetail': 'The campus is revising its report; proofs use the last version both sides agreed on.',
+    'mahasiswa.home.notice.awaiting': '{semester} is awaiting the PDDikti check',
+    'mahasiswa.home.notice.awaitingDetail': 'Grade proofs become available once the campus and PDDikti agree.',
+    'mahasiswa.home.notice.missing': {
+      one: '{count} grade from {semester} is not in the agreed report',
+      other: '{count} grades from {semester} are not in the agreed report',
+    },
+    'mahasiswa.home.notice.missingDetail': 'Your grades in SIAKAD changed after the last report. Ask your study program.',
+    'mahasiswa.home.notice.noDiploma': 'Graduation recorded, diploma not issued yet',
+    'mahasiswa.home.notice.noDiplomaDetail': 'Graduation (yudisium) in {semester} with a GPA of {gpa}.',
+    'mahasiswa.home.notice.noCard': 'No digital student ID card (KTM) yet',
+    'mahasiswa.home.notice.noCardWallet':
+      'Your study program issues the KTM to your digital wallet from an agreed semester report. Contact the program admin if it has not arrived.',
+    'mahasiswa.home.notice.noCardNoWallet':
+      'The KTM is tied to your digital wallet: register a digital wallet on the Payments page, then ask the program admin to issue it.',
+    'mahasiswa.home.notice.view': 'View',
+    'mahasiswa.home.notice.registerWallet': 'Register a digital wallet',
+    'mahasiswa.home.notice.cardExpired': 'KTM #{id} has expired',
+    'mahasiswa.home.notice.cardExpiredDetail': 'Anyone checking it sees Expired until your study program renews it.',
+    'mahasiswa.home.notice.diplomaReady': 'Diploma #{id} is ready to share',
+    'mahasiswa.home.notice.diplomaReadyDetail': 'Choose which courses to show, then share the link.',
+    'mahasiswa.home.notice.share': 'Share',
+    'mahasiswa.notices.refundWaiting': 'Refund of {amount} awaiting your confirmation',
+    'mahasiswa.notices.refundWaitingDetail': 'The bank has returned the money to your account. Sign the amount you actually received.',
+    'mahasiswa.notices.refundWaitingDetailFor':
+      'The bank has returned the money for {semester} to your account. Sign the amount you actually received.',
+    'mahasiswa.notices.confirm': 'Confirm',
+    'mahasiswa.notices.refundShort': 'Refund received short',
+    'mahasiswa.notices.refundShortDetail':
+      'You signed for less than the {amount} the bank recorded. The campus and auditors can see this. Keep your bank statement and contact the campus finance office with this refund receipt.',
+    'mahasiswa.notices.refundShortDetailFor':
+      'You signed for less than the {amount} the bank recorded for {semester}. The campus and auditors can see this. Keep your bank statement and contact the campus finance office with this refund receipt.',
+    'mahasiswa.notices.refundReceipt': 'Refund receipt',
+    'mahasiswa.notices.fundLate': '{fund}: confirmation overdue',
+    'mahasiswa.notices.fundWaiting': '{fund}: paid by the bank, awaiting your confirmation',
+    'mahasiswa.notices.fundWaitingDetail': '{funder} paid {amount} for {semester}. Sign the amount you actually received.',
+    'mahasiswa.notices.fundWaitingDetailBy': '{funder} paid {amount} for {semester}. Sign the amount you actually received before {date}.',
+    'mahasiswa.notices.fundWaitingDetailLate':
+      '{funder} paid {amount} for {semester}. Sign the amount you actually received; the deadline of {date} has passed.',
+    'mahasiswa.notices.confirmFunds': 'Confirm funds received',
+    'mahasiswa.notices.fundShort': '{fund}: received short',
+    'mahasiswa.notices.fundShortDetail':
+      'You signed for a different amount than the {amount} {funder} promised. The funder can see this. Keep your bank statement and contact {funder} with this proof of receipt.',
+    'mahasiswa.notices.viewProof': 'View proof',
+    'mahasiswa.notices.fundFallback': 'Education fund',
+    'mahasiswa.notices.billDue': '{fee} for {semester} is unpaid',
+    'mahasiswa.notices.billDetail':
+      '{amount}, per the official rates the campus published. Pay through the partner bank’s virtual account.',
+    'mahasiswa.notices.billDetailRange':
+      '{min}–{max} depending on your fee group, per the official rates the campus published. Pay through the partner bank’s virtual account.',
+    'mahasiswa.notices.pay': 'Pay',
+    'mahasiswa.notices.cardEnds': {
+      one: 'KTM #{id} ends in {count} day',
+      other: 'KTM #{id} ends in {count} days',
+    },
+    'mahasiswa.notices.cardEndsToday': 'KTM #{id} ends today',
+    'mahasiswa.notices.cardEndsDetail':
+      'Valid until {date}. Ask your program admin to renew it; after that date anyone checking it sees Expired.',
+    'mahasiswa.notices.objectionAnswered': 'Your study program answered your objection on {course}',
+    'mahasiswa.notices.objectionAnsweredDetail':
+      'Read the answer. The program still has to accept or reject it; the answer and the decision are recorded on the ELISE network.',
+    'mahasiswa.notices.read': 'Read',
+    'mahasiswa.notices.objectionAccepted': 'Your objection on {course} was accepted',
+    'mahasiswa.notices.objectionRejected': 'Your objection on {course} was rejected',
+    'mahasiswa.notices.objectionAcceptedDetail':
+      'The corrected grade appears after the program reports that semester again and PDDikti checks it.',
+    'mahasiswa.notices.objectionRejectedDetail': 'You can read the program’s reason on the My objections page.',
+    'mahasiswa.notices.aGrade': 'a grade',
+  },
+  id: {
+    'mahasiswa.home.greeting': 'Halo, {name}',
+    'mahasiswa.home.stat.latest': 'Status terbaru',
+    'mahasiswa.home.stat.notReported': 'Belum dilaporkan',
+    'mahasiswa.home.stat.proofs': 'Bukti tersedia',
+    'mahasiswa.home.stat.proofsHint': 'dari {count} mata kuliah',
+    'mahasiswa.home.stat.graduation': 'Yudisium',
+    'mahasiswa.home.stat.gpa': 'IPK {gpa}',
+    'mahasiswa.home.stat.notYet': 'Belum',
+    'mahasiswa.home.stat.waitingCampus': 'menunggu kampus',
+    'mahasiswa.home.stat.diploma': 'Ijazah',
+    'mahasiswa.home.stat.diplomaNo': 'Ijazah #{id}',
+    'mahasiswa.home.stat.diplomaActive': 'aktif, siap dibagikan',
+    'mahasiswa.home.stat.diplomaLater': 'terbit setelah laporan yang terverifikasi',
+    'mahasiswa.home.shortcut.grades': 'Nilai & bukti',
+    'mahasiswa.home.shortcut.gradesBody': 'Salin tautan bukti per mata kuliah.',
+    'mahasiswa.home.shortcut.diploma': 'Ijazah saya',
+    'mahasiswa.home.shortcut.diplomaBody': 'Pilih mata kuliah yang dibuka dan bagikan.',
+    'mahasiswa.home.shortcut.card': 'KTM saya',
+    'mahasiswa.home.shortcut.cardBody': 'Kartu, kode QR, dan data yang dibuka.',
+    'mahasiswa.home.shortcut.verify': 'Coba cek bukti',
+    'mahasiswa.home.shortcut.verifyBody': 'Lihat apa yang dilihat pemberi kerja.',
+    'mahasiswa.home.notice.unreadable': 'Data akademik tidak bisa dibaca',
+    'mahasiswa.home.notice.differs': '{semester}: data berbeda',
+    'mahasiswa.home.notice.differsDetail': 'Laporan kampus sedang direvisi; bukti memakai versi terakhir yang disepakati.',
+    'mahasiswa.home.notice.awaiting': '{semester} menunggu pemeriksaan PDDikti',
+    'mahasiswa.home.notice.awaitingDetail': 'Bukti nilai tersedia setelah kampus dan PDDikti sepakat.',
+    'mahasiswa.home.notice.missing': {
+      one: '{count} nilai {semester} belum ada di laporan yang disepakati',
+      other: '{count} nilai {semester} belum ada di laporan yang disepakati',
+    },
+    'mahasiswa.home.notice.missingDetail': 'Nilai di SIAKAD berubah setelah laporan terakhir. Tanyakan ke prodi.',
+    'mahasiswa.home.notice.noDiploma': 'Yudisium tercatat, ijazah belum terbit',
+    'mahasiswa.home.notice.noDiplomaDetail': 'Yudisium {semester} dengan IPK {gpa}.',
+    'mahasiswa.home.notice.noCard': 'Belum punya KTM digital',
+    'mahasiswa.home.notice.noCardWallet':
+      'Prodi menerbitkan KTM ke dompet digital Anda dari laporan semester yang disepakati. Hubungi admin prodi bila belum terbit.',
+    'mahasiswa.home.notice.noCardNoWallet':
+      'KTM terikat ke dompet digital Anda: daftarkan dompet digital di halaman Pembayaran, lalu minta admin prodi menerbitkannya.',
+    'mahasiswa.home.notice.view': 'Lihat',
+    'mahasiswa.home.notice.registerWallet': 'Daftarkan dompet digital',
+    'mahasiswa.home.notice.cardExpired': 'KTM #{id} kedaluwarsa',
+    'mahasiswa.home.notice.cardExpiredDetail': 'Pemeriksa melihat KEDALUWARSA sampai prodi memperpanjangnya.',
+    'mahasiswa.home.notice.diplomaReady': 'Ijazah #{id} siap dibagikan',
+    'mahasiswa.home.notice.diplomaReadyDetail': 'Pilih mata kuliah yang dibuka, lalu bagikan tautannya.',
+    'mahasiswa.home.notice.share': 'Bagikan',
+    'mahasiswa.notices.refundWaiting': 'Refund {amount} menunggu konfirmasi Anda',
+    'mahasiswa.notices.refundWaitingDetail':
+      'Bank sudah mengembalikan uang ke rekening Anda. Tanda tangani jumlah yang benar-benar Anda terima.',
+    'mahasiswa.notices.refundWaitingDetailFor':
+      'Bank sudah mengembalikan uang untuk {semester} ke rekening Anda. Tanda tangani jumlah yang benar-benar Anda terima.',
+    'mahasiswa.notices.confirm': 'Konfirmasi',
+    'mahasiswa.notices.refundShort': 'Refund diterima kurang',
+    'mahasiswa.notices.refundShortDetail':
+      'Anda menandatangani jumlah yang lebih kecil dari {amount} yang dicatat bank. Kampus dan auditor sudah melihatnya. Simpan mutasi rekening Anda dan hubungi bagian keuangan kampus dengan kwitansi refund ini.',
+    'mahasiswa.notices.refundShortDetailFor':
+      'Anda menandatangani jumlah yang lebih kecil dari {amount} yang dicatat bank untuk {semester}. Kampus dan auditor sudah melihatnya. Simpan mutasi rekening Anda dan hubungi bagian keuangan kampus dengan kwitansi refund ini.',
+    'mahasiswa.notices.refundReceipt': 'Kwitansi refund',
+    'mahasiswa.notices.fundLate': '{fund}: konfirmasi lewat tenggat',
+    'mahasiswa.notices.fundWaiting': '{fund}: dibayar bank, menunggu konfirmasi Anda',
+    'mahasiswa.notices.fundWaitingDetail':
+      '{funder} membayar {amount} untuk {semester}. Tanda tangani jumlah yang benar-benar Anda terima.',
+    'mahasiswa.notices.fundWaitingDetailBy':
+      '{funder} membayar {amount} untuk {semester}. Tanda tangani jumlah yang benar-benar Anda terima sebelum {date}.',
+    'mahasiswa.notices.fundWaitingDetailLate':
+      '{funder} membayar {amount} untuk {semester}. Tanda tangani jumlah yang benar-benar Anda terima; tenggatnya {date} sudah lewat.',
+    'mahasiswa.notices.confirmFunds': 'Konfirmasi dana diterima',
+    'mahasiswa.notices.fundShort': '{fund}: diterima kurang',
+    'mahasiswa.notices.fundShortDetail':
+      'Anda menandatangani jumlah yang berbeda dari {amount} yang dijanjikan {funder}. Pemberi dana sudah melihatnya. Simpan mutasi rekening Anda dan hubungi {funder} dengan bukti penerimaan dana ini.',
+    'mahasiswa.notices.viewProof': 'Lihat bukti',
+    'mahasiswa.notices.fundFallback': 'Dana pendidikan',
+    'mahasiswa.notices.billDue': '{fee} {semester} belum dibayar',
+    'mahasiswa.notices.billDetail': '{amount}, menurut tarif resmi yang diterbitkan kampus. Bayar lewat virtual account bank mitra.',
+    'mahasiswa.notices.billDetailRange':
+      '{min}–{max} sesuai golongan, menurut tarif resmi yang diterbitkan kampus. Bayar lewat virtual account bank mitra.',
+    'mahasiswa.notices.pay': 'Bayar',
+    'mahasiswa.notices.cardEnds': {
+      one: 'KTM #{id} berakhir dalam {count} hari',
+      other: 'KTM #{id} berakhir dalam {count} hari',
+    },
+    'mahasiswa.notices.cardEndsToday': 'KTM #{id} berakhir hari ini',
+    'mahasiswa.notices.cardEndsDetail':
+      'Berlaku sampai {date}. Minta admin prodi memperpanjangnya; setelah itu pemeriksa melihat KEDALUWARSA.',
+    'mahasiswa.notices.objectionAnswered': 'Keberatan {course} sudah ditanggapi prodi',
+    'mahasiswa.notices.objectionAnsweredDetail':
+      'Baca tanggapannya. Prodi masih harus memutuskan diterima atau ditolak; tanggapan dan keputusannya tercatat di jaringan ELISE.',
+    'mahasiswa.notices.read': 'Baca',
+    'mahasiswa.notices.objectionAccepted': 'Keberatan {course} diterima prodi',
+    'mahasiswa.notices.objectionRejected': 'Keberatan {course} ditolak prodi',
+    'mahasiswa.notices.objectionAcceptedDetail':
+      'Nilai yang diperbaiki muncul setelah prodi melaporkan ulang semester itu dan PDDikti memeriksanya.',
+    'mahasiswa.notices.objectionRejectedDetail': 'Alasan prodi bisa dibaca di halaman Keberatan saya.',
+    'mahasiswa.notices.aGrade': 'nilai',
+  },
+})

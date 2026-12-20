@@ -1,0 +1,1258 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ELISE architecture: two parties, one fingerprint",
+    "locale": "en",
+    "output": "docs/architecture/overview-landscape/elise-overview-landscape.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "c503baee616f4b793d0f682c22304de52e975d33"
+    },
+    "views": [
+      {
+        "id": "report",
+        "label": "Report and attest",
+        "focus": [
+          "campusadmin",
+          "pddikti",
+          "portal",
+          "campus",
+          "siakad",
+          "feeder",
+          "attester",
+          "anchor"
+        ],
+        "note": "Campus and PDDikti compute the same Merkle root separately; matching roots make the report Verified."
+      },
+      {
+        "id": "verify",
+        "label": "Credentials and verification",
+        "focus": [
+          "campus",
+          "creds",
+          "besu",
+          "anchoring",
+          "registry",
+          "hr",
+          "verifier",
+          "empapi",
+          "portal"
+        ],
+        "note": "Diploma and KTM are proven in the browser against the block hash anchored on Base Sepolia."
+      },
+      {
+        "id": "money",
+        "label": "Payments and scholarships",
+        "focus": [
+          "funders",
+          "kip",
+          "bank",
+          "bankgw",
+          "ledger"
+        ],
+        "note": "The bank and the campus record the same salted receipt; funds only follow Verified reports."
+      },
+      {
+        "id": "govern",
+        "label": "Governance and identity",
+        "focus": [
+          "superadmin",
+          "governance",
+          "council",
+          "student",
+          "relayer",
+          "dukcapil",
+          "did"
+        ],
+        "note": "One superadmin behind a timelock; NIK checked with Dukcapil, only a salted commitment on-chain."
+      },
+      {
+        "id": "ai",
+        "label": "AI advice and scanning",
+        "focus": [
+          "portal",
+          "aiassist",
+          "aiguard",
+          "providers",
+          "scanner",
+          "cyfind"
+        ],
+        "note": "AI advises only: no keys, no tools, personal data pseudonymised before any model call."
+      }
+    ],
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "People and external systems (mocked in demo)"
+        },
+        "frontend": {
+          "label": "Apps, no chain keys"
+        },
+        "backend": {
+          "label": "Services, each holds at most its own key"
+        },
+        "security": {
+          "label": "Contracts and the AI guard"
+        },
+        "cloud": {
+          "label": "Chain network"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "hr",
+      "type": "external",
+      "label": "Employer / HR",
+      "sublabel": "or anyone with a shared link",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        170,
+        120
+      ],
+      "sources": [
+        {
+          "path": "services/verify-api/src/index.ts",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "README.md",
+          "line": 7,
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "id": "campusadmin",
+      "type": "external",
+      "label": "Campus admin",
+      "sublabel": "per study program",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 4,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "pddikti",
+      "type": "external",
+      "label": "PDDikti attester",
+      "sublabel": "government account",
+      "pos": [
+        40,
+        420
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 25,
+          "end_line": 31
+        }
+      ]
+    },
+    {
+      "id": "superadmin",
+      "type": "external",
+      "label": "Kemdikti superadmin",
+      "sublabel": "council member · guardian",
+      "pos": [
+        40,
+        540
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 33,
+          "end_line": 34
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 33,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "student",
+      "type": "external",
+      "label": "Student",
+      "sublabel": "per-context wallet addresses",
+      "pos": [
+        40,
+        780
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 208,
+          "end_line": 223
+        },
+        {
+          "path": "packages/hashing/src/contexts.ts",
+          "line": 1,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "funders",
+      "type": "external",
+      "label": "Funder officers",
+      "sublabel": "Puslapdik · Pemprov",
+      "pos": [
+        40,
+        660
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 47,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "frontend",
+      "label": "Public verifier",
+      "sublabel": "verify.utdi.me · in browser",
+      "pos": [
+        290,
+        40
+      ],
+      "size": [
+        200,
+        48
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/App.tsx",
+          "line": 1,
+          "end_line": 11
+        },
+        {
+          "path": "apps/verifier/src/lib/config.ts",
+          "line": 32,
+          "end_line": 36
+        },
+        {
+          "path": "packages/stateproof/src/index.ts",
+          "line": 1,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "empapi",
+      "type": "frontend",
+      "label": "Employer API",
+      "sublabel": "hr-api.utdi.me · verify-api",
+      "pos": [
+        290,
+        112
+      ],
+      "size": [
+        200,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/verify-api/src/index.ts",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "services/verify-api/src/access.ts",
+          "line": 1,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal",
+      "sublabel": "elise.utdi.me · no chain keys",
+      "tag": "60 s token per service",
+      "pos": [
+        290,
+        272
+      ],
+      "size": [
+        200,
+        664
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/services.ts",
+          "line": 1,
+          "end_line": 14
+        },
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 1,
+          "end_line": 2
+        }
+      ]
+    },
+    {
+      "id": "campus",
+      "type": "backend",
+      "label": "campus-adapter",
+      "sublabel": "one per program · CAMPUS key",
+      "pos": [
+        570,
+        200
+      ],
+      "size": [
+        210,
+        156
+      ],
+      "sources": [
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 1,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "feeder",
+      "type": "external",
+      "label": "Neo Feeder (mock)",
+      "sublabel": "PDDikti web service",
+      "pos": [
+        595,
+        380
+      ],
+      "size": [
+        160,
+        32
+      ],
+      "sources": [
+        {
+          "path": "mocks/neo-feeder/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "attester",
+      "type": "backend",
+      "label": "pddikti-attester",
+      "sublabel": "AUTHORITY key · reads Feeder only",
+      "pos": [
+        570,
+        436
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/pddikti-attester/src/index.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "type": "backend",
+      "label": "governance",
+      "sublabel": "superadmin key · guardian",
+      "pos": [
+        570,
+        508
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "relayer",
+      "type": "backend",
+      "label": "identity-relayer",
+      "sublabel": "RELAYER key · pays gas only",
+      "pos": [
+        570,
+        724
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/identity-relayer/src/index.ts",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "kip",
+      "type": "backend",
+      "label": "kip-service ×2",
+      "sublabel": "FUNDER key · one per funder",
+      "pos": [
+        570,
+        652
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/kip-service/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 47,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "bankgw",
+      "type": "backend",
+      "label": "bank-gateway",
+      "sublabel": "BANK key",
+      "pos": [
+        570,
+        580
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "aiassist",
+      "type": "backend",
+      "label": "ai-assistant",
+      "sublabel": "advice only · no chain key",
+      "pos": [
+        570,
+        816
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 1,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "scanner",
+      "type": "backend",
+      "label": "scanner",
+      "sublabel": "no key · government only",
+      "pos": [
+        570,
+        888
+      ],
+      "size": [
+        210,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/scanner/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "siakad",
+      "type": "external",
+      "label": "SIAKAD (mock)",
+      "sublabel": "grades · yudisium",
+      "pos": [
+        870,
+        206
+      ],
+      "size": [
+        170,
+        36
+      ],
+      "sources": [
+        {
+          "path": "mocks/siakad/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "dukcapil",
+      "type": "external",
+      "label": "Dukcapil (mock)",
+      "sublabel": "match / no match",
+      "pos": [
+        870,
+        770
+      ],
+      "size": [
+        170,
+        34
+      ],
+      "sources": [
+        {
+          "path": "mocks/dukcapil/src/index.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "type": "external",
+      "label": "Partner bank",
+      "sublabel": "core bank (mock)",
+      "pos": [
+        870,
+        550
+      ],
+      "size": [
+        170,
+        36
+      ],
+      "sources": [
+        {
+          "path": "mocks/bank/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "aiguard",
+      "type": "security",
+      "label": "ai-guard",
+      "sublabel": "pseudonymise · validate · audit",
+      "pos": [
+        870,
+        816
+      ],
+      "size": [
+        170,
+        48
+      ],
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/guard.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "packages/ai-guard/src/privacy.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "cyfind",
+      "type": "external",
+      "label": "Cyfind engine",
+      "sublabel": "outside this repo",
+      "pos": [
+        870,
+        888
+      ],
+      "size": [
+        170,
+        48
+      ],
+      "sources": [
+        {
+          "path": "services/scanner/src/engine.ts",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "besu",
+      "type": "cloud",
+      "label": "Besu QBFT · 4 validators",
+      "sublabel": "Kemdikti · LLDIKTI · PTN · PTS",
+      "pos": [
+        1145,
+        200
+      ],
+      "size": [
+        250,
+        44
+      ],
+      "sources": [
+        {
+          "path": "docs/deployments/consortium/validators.json",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "creds",
+      "type": "security",
+      "label": "Diploma · KTM · Documents",
+      "sublabel": "DiplomaSBT · StudentCard · DocumentRegistry",
+      "pos": [
+        1145,
+        260
+      ],
+      "size": [
+        250,
+        48
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 8,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 7,
+          "end_line": 8
+        },
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 6,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "type": "security",
+      "label": "AcademicAnchor",
+      "sublabel": "dual attestation · commit-reveal",
+      "tag": "Verified / Data differs",
+      "pos": [
+        1145,
+        324
+      ],
+      "size": [
+        250,
+        160
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 7,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "admin of every contract · timelock",
+      "pos": [
+        1145,
+        508
+      ],
+      "size": [
+        250,
+        48
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 4,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "did",
+      "type": "security",
+      "label": "EthereumDIDRegistry",
+      "sublabel": "salted NIK commitment",
+      "pos": [
+        1145,
+        724
+      ],
+      "size": [
+        250,
+        48
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 7,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "security",
+      "label": "PaymentLedger · EducationFund",
+      "sublabel": "salted receipts · hashed amounts",
+      "pos": [
+        1145,
+        580
+      ],
+      "size": [
+        250,
+        120
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 10,
+          "end_line": 11
+        },
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 10,
+          "end_line": 11
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "external",
+      "label": "AI model provider",
+      "sublabel": "off by default · Featherless",
+      "pos": [
+        1145,
+        816
+      ],
+      "size": [
+        250,
+        48
+      ],
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/providers.ts",
+          "line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "security",
+      "label": "AnchorRegistry",
+      "sublabel": "Base Sepolia · own council",
+      "tag": "consortium block hashes",
+      "pos": [
+        1490,
+        40
+      ],
+      "size": [
+        220,
+        120
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 6,
+          "end_line": 7
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 1,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "anchoring",
+      "type": "backend",
+      "label": "anchoring-job",
+      "sublabel": "ANCHOR key · public chain only",
+      "pos": [
+        1490,
+        200
+      ],
+      "size": [
+        220,
+        44
+      ],
+      "sources": [
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 1,
+          "end_line": 9
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Consortium chain · only hashes on-chain",
+      "wraps": [
+        "besu",
+        "creds",
+        "anchor",
+        "council",
+        "did",
+        "ledger"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Base Sepolia (public)",
+      "wraps": [
+        "registry"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "hr-verifier",
+      "from": "hr",
+      "to": "verifier",
+      "label": "opens link"
+    },
+    {
+      "id": "hr-empapi",
+      "from": "hr",
+      "to": "empapi",
+      "label": "API key"
+    },
+    {
+      "id": "verifier-registry",
+      "from": "verifier",
+      "to": "registry",
+      "label": "state proof + QBFT seals vs anchored block",
+      "variant": "emphasis"
+    },
+    {
+      "id": "empapi-registry",
+      "from": "empapi",
+      "to": "registry",
+      "label": "same checks, server-side"
+    },
+    {
+      "id": "empapi-portal",
+      "from": "empapi",
+      "to": "portal",
+      "label": "access log",
+      "variant": "security"
+    },
+    {
+      "id": "campusadmin-portal",
+      "from": "campusadmin",
+      "to": "portal",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          250,
+          326.0
+        ],
+        [
+          250,
+          604.0
+        ]
+      ]
+    },
+    {
+      "id": "pddikti-portal",
+      "from": "pddikti",
+      "to": "portal",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          250,
+          446.0
+        ],
+        [
+          250,
+          604.0
+        ]
+      ]
+    },
+    {
+      "id": "superadmin-portal",
+      "from": "superadmin",
+      "to": "portal",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          250,
+          566.0
+        ],
+        [
+          250,
+          604.0
+        ]
+      ]
+    },
+    {
+      "id": "student-portal",
+      "from": "student",
+      "to": "portal",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          250,
+          806.0
+        ],
+        [
+          250,
+          604.0
+        ]
+      ]
+    },
+    {
+      "id": "funders-portal",
+      "from": "funders",
+      "to": "portal",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          250,
+          686.0
+        ],
+        [
+          250,
+          604.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-campus",
+      "from": "portal",
+      "to": "campus",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          278.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-attester",
+      "from": "portal",
+      "to": "attester",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          460.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-governance",
+      "from": "portal",
+      "to": "governance",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          532.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-relayer",
+      "from": "portal",
+      "to": "relayer",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          748.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-kip",
+      "from": "portal",
+      "to": "kip",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          676.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-aiassist",
+      "from": "portal",
+      "to": "aiassist",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          840.0
+        ]
+      ]
+    },
+    {
+      "id": "portal-scanner",
+      "from": "portal",
+      "to": "scanner",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          530,
+          604.0
+        ],
+        [
+          530,
+          912.0
+        ]
+      ]
+    },
+    {
+      "id": "campus-siakad",
+      "from": "campus",
+      "to": "siakad",
+      "label": "snapshot"
+    },
+    {
+      "id": "campus-creds",
+      "from": "campus",
+      "to": "creds",
+      "label": "mint diploma · issue KTM"
+    },
+    {
+      "id": "campus-anchor",
+      "from": "campus",
+      "to": "anchor",
+      "label": "commit · reveal root",
+      "variant": "emphasis"
+    },
+    {
+      "id": "campus-feeder",
+      "from": "campus",
+      "to": "feeder",
+      "label": "send grades",
+      "variant": "emphasis"
+    },
+    {
+      "id": "attester-feeder",
+      "from": "attester",
+      "to": "feeder",
+      "variant": "emphasis"
+    },
+    {
+      "id": "attester-anchor",
+      "from": "attester",
+      "to": "anchor",
+      "label": "recompute · seal root",
+      "variant": "emphasis"
+    },
+    {
+      "id": "governance-council",
+      "from": "governance",
+      "to": "council",
+      "label": "proposal · timelock",
+      "variant": "security"
+    },
+    {
+      "id": "relayer-did",
+      "from": "relayer",
+      "to": "did",
+      "label": "bind NIK commitment"
+    },
+    {
+      "id": "relayer-dukcapil",
+      "from": "relayer",
+      "to": "dukcapil",
+      "label": "NIK check"
+    },
+    {
+      "id": "kip-ledger",
+      "from": "kip",
+      "to": "ledger",
+      "label": "authorize funds"
+    },
+    {
+      "id": "bank-bankgw",
+      "from": "bank",
+      "to": "bankgw",
+      "label": "settlements"
+    },
+    {
+      "id": "bankgw-ledger",
+      "from": "bankgw",
+      "to": "ledger",
+      "label": "record receipts"
+    },
+    {
+      "id": "aiassist-aiguard",
+      "from": "aiassist",
+      "to": "aiguard",
+      "label": "every call"
+    },
+    {
+      "id": "aiguard-providers",
+      "from": "aiguard",
+      "to": "providers",
+      "label": "masked text"
+    },
+    {
+      "id": "scanner-cyfind",
+      "from": "scanner",
+      "to": "cyfind",
+      "label": "scan"
+    },
+    {
+      "id": "besu-anchoring",
+      "from": "besu",
+      "to": "anchoring",
+      "label": "block hash"
+    },
+    {
+      "id": "anchoring-registry",
+      "from": "anchoring",
+      "to": "registry",
+      "label": "anchor",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Two parties, one fingerprint",
+      "items": [
+        "Campus: SIAKAD snapshot → Merkle root → grades to Neo Feeder → commit, then reveal on AcademicAnchor",
+        "PDDikti: reads only what arrived through Neo Feeder, recomputes the root, seals and reveals",
+        "Same root → Verified, different → Data differs; diplomas, KTM and funds only follow Verified reports"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Verify without trusting ELISE",
+      "items": [
+        "anchoring-job copies consortium block hashes to AnchorRegistry on Base Sepolia",
+        "The browser verifier checks eth_getProof state proofs against the anchored block and needs 3 of 4 pinned QBFT validator seals",
+        "Employers get the same checks through the Employer API with a key issued by the superadmin"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Privacy (UU PDP)",
+      "items": [
+        "Only hashes, salted commitments and signatures go on-chain; names, NIM, NIK, grades and files stay off-chain",
+        "Each student uses a separate address per context (diploma, KTM, funds, objections, refunds, DID)",
+        "Who checked my data: students see every employer check of their diploma or KTM and can flag it",
+        "AI sees pseudonymised text only; ai-guard validates every answer and keeps hash-only audit rows"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust boundaries",
+      "items": [
+        "The portal holds no chain key; every write goes to the owning institution's service with a 60 s token",
+        "Each service holds only its own key; the Kemdikti superadmin changes contracts only through a timelocked council proposal",
+        "SIAKAD, Neo Feeder, core bank and Dukcapil are mocks; the Cyfind engine runs outside this repo"
+      ]
+    }
+  ]
+}

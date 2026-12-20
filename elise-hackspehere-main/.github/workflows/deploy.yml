@@ -1,0 +1,134 @@
+# Deploys main to the demo server after CI passed on it (or on demand), over Tailscale SSH, then checks the public
+# URLs and rolls back when they fail. One-time setup: docs/ci-cd.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit, tag or branch to deploy (empty: the commit this run is started from)"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # only a CI run for a push to main in this repository, never one for a PR (a fork's branch can be named main)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: ${{ vars.HEALTH_URL_PORTAL || 'https://elise.utdi.me/masuk' }}
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_SCRIPT: ~/elise/repo/infra/deploy/deploy.sh
+      HEALTH_URLS: >-
+        ${{ vars.HEALTH_URL_PORTAL || 'https://elise.utdi.me/masuk' }}
+        ${{ vars.HEALTH_URL_VERIFIER || 'https://verify.utdi.me/' }}
+        ${{ vars.HEALTH_URL_API || 'https://hr-api.utdi.me/health' }}
+    steps:
+      - name: Check deploy secrets
+        id: secrets
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          DOC: ${{ github.server_url }}/${{ github.repository }}/blob/main/docs/ci-cd.md
+        run: |
+          missing=()
+          [ -n "$TS_OAUTH_CLIENT_ID" ] || missing+=(TS_OAUTH_CLIENT_ID)
+          [ -n "$TS_OAUTH_SECRET" ] || missing+=(TS_OAUTH_SECRET)
+          [ -n "$DEPLOY_HOST" ] || missing+=(DEPLOY_HOST)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            {
+              echo "### Deploy skipped"
+              echo "Missing repository secrets: \`${missing[*]}\`."
+              echo "Set them up once as described in [docs/ci-cd.md]($DOC); nothing was deployed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Deploy skipped::missing secrets: ${missing[*]} (see docs/ci-cd.md)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve the commit
+        if: steps.secrets.outputs.ok == 'true'
+        id: target
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          ref="${RUN_SHA:-${INPUT_REF:-$GITHUB_SHA}}"
+          # handed to a remote shell: allow only what git refs and shas use
+          if ! [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then echo "::error::invalid ref: $ref"; exit 1; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Deploying \`$ref\` to \`$DEPLOY_HOST\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Connect to Tailscale
+        if: steps.secrets.outputs.ok == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Deploy
+        if: steps.secrets.outputs.ok == 'true'
+        id: deploy
+        env:
+          REF: ${{ steps.target.outputs.ref }}
+        run: |
+          set +e
+          # shellcheck disable=SC2029 # DEPLOY_SCRIPT and REF are meant to expand here (REF is validated above)
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+            "$DEPLOY_HOST" "$DEPLOY_SCRIPT $REF"
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          case "$rc" in
+            0) ;;
+            1) echo "::error::deploy failed before the live stack was touched; the old version keeps running" ;;
+            3) echo "::error::the new version did not become ready; rolling back" ;;
+            *) echo "::error::deploy ended with $rc (ssh dropped?); the server keeps going, see ~/elise/deploy.log there" ;;
+          esac
+          exit "$rc"
+
+      - name: Health check
+        if: steps.secrets.outputs.ok == 'true' && steps.deploy.outcome == 'success'
+        id: health
+        run: |
+          for url in $HEALTH_URLS; do
+            ok=0
+            for _ in $(seq 1 12); do
+              code="$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$url" || true)"
+              if [ "$code" = 200 ]; then ok=1; break; fi
+              sleep 10
+            done
+            if [ "$ok" = 1 ]; then
+              echo "- OK $url" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- FAILED $url (last status $code)" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::$url answered $code"
+              exit 1
+            fi
+          done
+
+      - name: Roll back
+        if: failure() && steps.secrets.outputs.ok == 'true' && (steps.deploy.outputs.rc == '3' || steps.health.outcome == 'failure')
+        run: |
+          echo "### Rolled back to the previous commit" >> "$GITHUB_STEP_SUMMARY"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+            "$DEPLOY_HOST" "$DEPLOY_SCRIPT --rollback"

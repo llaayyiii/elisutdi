@@ -1,0 +1,12 @@
+{
+  "name": "@elise/deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@elise/chain": "workspace:*",
+    "viem": "^2.57.0"
+  }
+}

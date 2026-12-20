@@ -1,0 +1,41 @@
+{
+  "name": "elise",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node scripts/pnpm.ts -r --if-present test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/verifier && tsc --noEmit -p apps/web",
+    "lint": "biome check .",
+    "format": "biome check --write . && cd contracts && forge fmt",
+    "verify": "node scripts/verify.ts",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/test/*.test.ts",
+    "demo": "node infra/local/src/main.ts",
+    "demo:process": "node infra/local/src/process-queue.ts",
+    "demo:anchor": "node infra/local/src/anchor-now.ts",
+    "test:demo": "node --test --test-concurrency=1 infra/local/test/*.test.ts",
+    "test:besu": "node --test --test-concurrency=1 infra/besu/test/*.test.ts",
+    "besu:init": "node infra/besu/src/cli.ts init",
+    "besu:up": "node infra/besu/src/cli.ts up",
+    "besu:down": "node infra/besu/src/cli.ts down",
+    "besu:reset": "node infra/besu/src/cli.ts reset",
+    "besu:status": "node infra/besu/src/cli.ts status",
+    "test:contracts": "cd contracts && forge test",
+    "fixtures": "node packages/hashing/scripts/gen-fixtures.ts",
+    "abi": "cd contracts && forge build && cd .. && node packages/chain/scripts/export-abi.ts",
+    "build:web": "cd apps/web && node node_modules/next/dist/bin/next build",
+    "build:verifier": "cd apps/verifier && node node_modules/vite/bin/vite.js build",
+    "build:cli": "pnpm --filter @elise/cli build",
+    "test:cli": "pnpm --filter @elise/cli test",
+    "verifier:config": "node apps/verifier/scripts/write-config.ts",
+    "ai:eval": "node tests/ai-eval/src/run.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

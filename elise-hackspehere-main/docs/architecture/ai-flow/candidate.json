@@ -1,0 +1,613 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "ELISE AI flow: advice through ai-guard, decisions stay with people and code",
+    "locale": "en",
+    "output": "docs/architecture/ai-flow/elise-ai-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a3b43e73e8f03e7f8db69efc3e7999647d7ff549"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Caller UI"
+        },
+        "backend": {
+          "label": "Service logic"
+        },
+        "security": {
+          "label": "Guard or rule"
+        },
+        "messagebus": {
+          "label": "Engine verdict"
+        },
+        "database": {
+          "label": "Remediation store"
+        },
+        "cloud": {
+          "label": "Model provider"
+        },
+        "external": {
+          "label": "People or external engine"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "callers",
+      "label": "Callers (hold no AI key)"
+    },
+    {
+      "id": "assistant",
+      "label": "services/ai-assistant"
+    },
+    {
+      "id": "guard",
+      "label": "packages/ai-guard"
+    },
+    {
+      "id": "model",
+      "label": "Model provider"
+    },
+    {
+      "id": "scan",
+      "label": "Security scanning",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ask",
+      "label": "Ask",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "prepare",
+      "label": "Rules + redaction",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "security"
+    },
+    {
+      "id": "call",
+      "label": "Guarded model call",
+      "fromCol": 4,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "result",
+      "label": "Checked result",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "portal",
+    "endpoints",
+    "rules",
+    "redact",
+    "fence",
+    "guarded",
+    "featherless",
+    "validate",
+    "answer",
+    "decides"
+  ],
+  "nodes": [
+    {
+      "id": "portal",
+      "lane": "callers",
+      "col": 0,
+      "type": "frontend",
+      "label": "Portal (apps/web)",
+      "sublabel": "every portal role",
+      "sources": [
+        {
+          "path": "apps/web/lib/ai.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "apps/web/lib/ai.ts",
+          "line": 108,
+          "end_line": 147
+        },
+        {
+          "path": "apps/web/lib/governance.ts",
+          "line": 140,
+          "end_line": 170
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "lane": "callers",
+      "col": 1,
+      "type": "frontend",
+      "label": "Public verifier",
+      "sublabel": "Explain this result",
+      "sources": [
+        {
+          "path": "apps/verifier/src/explain-panel.tsx",
+          "line": 16,
+          "end_line": 32
+        },
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 211,
+          "end_line": 243
+        }
+      ]
+    },
+    {
+      "id": "decides",
+      "lane": "callers",
+      "col": 5,
+      "type": "external",
+      "label": "People or code decide",
+      "sublabel": "admin records, student sends",
+      "icon": "person",
+      "sources": [
+        {
+          "path": "docs/ai.md",
+          "line": 3
+        },
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "endpoints",
+      "lane": "assistant",
+      "col": 1,
+      "type": "backend",
+      "label": "Six AI endpoints",
+      "sublabel": "token or verifier origin",
+      "tag": "no chain key",
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 5,
+          "end_line": 16
+        },
+        {
+          "path": "services/ai-assistant/README.md",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "lane": "assistant",
+      "col": 2,
+      "type": "security",
+      "label": "Pre-model rules",
+      "sublabel": "other NIM, change asks, reason text",
+      "icon": "decision",
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/assistant.ts",
+          "line": 274,
+          "end_line": 285
+        },
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 367,
+          "end_line": 373
+        },
+        {
+          "path": "services/ai-assistant/src/proposals.ts",
+          "line": 1,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "lane": "assistant",
+      "col": 4,
+      "type": "backend",
+      "label": "Template fallback",
+      "sublabel": "fixed text",
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/verification.ts",
+          "line": 82,
+          "end_line": 100
+        },
+        {
+          "path": "services/ai-assistant/src/remediation.ts",
+          "line": 1,
+          "end_line": 7
+        },
+        {
+          "path": "services/ai-assistant/src/tanya.ts",
+          "line": 484
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "lane": "assistant",
+      "col": 5,
+      "type": "backend",
+      "label": "Labelled advice",
+      "sublabel": "ai / rule / template",
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/assistant.ts",
+          "line": 84,
+          "end_line": 85
+        },
+        {
+          "path": "packages/ai-guard/src/remediation.ts",
+          "line": 141
+        },
+        {
+          "path": "services/ai-assistant/src/verification.ts",
+          "line": 97,
+          "end_line": 98
+        }
+      ]
+    },
+    {
+      "id": "redact",
+      "lane": "guard",
+      "col": 2,
+      "type": "security",
+      "label": "Pseudonymise + mask",
+      "sublabel": "[NAMA_1] [NIM_1] [JWT] [NIK]",
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/privacy.ts",
+          "line": 1,
+          "end_line": 11
+        },
+        {
+          "path": "packages/ai-guard/src/secrets.ts",
+          "line": 59,
+          "end_line": 62
+        },
+        {
+          "path": "services/ai-assistant/src/remediation.ts",
+          "line": 172,
+          "end_line": 180
+        }
+      ]
+    },
+    {
+      "id": "fence",
+      "lane": "guard",
+      "col": 3,
+      "type": "security",
+      "label": "untrusted() fence",
+      "sublabel": "data, not orders",
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/privacy.ts",
+          "line": 81,
+          "end_line": 97
+        }
+      ]
+    },
+    {
+      "id": "guarded",
+      "lane": "guard",
+      "col": 4,
+      "type": "security",
+      "label": "guardedCall",
+      "sublabel": "rate limit, timeout, audit",
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/guard.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "packages/ai-guard/src/guard.ts",
+          "line": 98,
+          "end_line": 140
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "lane": "guard",
+      "col": 5,
+      "type": "security",
+      "label": "Output validators",
+      "sublabel": "schema, numbers, links, claims",
+      "icon": "decision",
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/guard.ts",
+          "line": 141,
+          "end_line": 146
+        },
+        {
+          "path": "packages/ai-guard/src/text.ts",
+          "line": 47,
+          "end_line": 99
+        },
+        {
+          "path": "packages/ai-guard/src/schema.ts",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "featherless",
+      "lane": "model",
+      "col": 4,
+      "type": "cloud",
+      "label": "Featherless",
+      "sublabel": "OpenAI-compatible, text only",
+      "tag": "no tools",
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/providers.ts",
+          "line": 1,
+          "end_line": 17
+        },
+        {
+          "path": "packages/ai-guard/src/providers.ts",
+          "line": 183,
+          "end_line": 207
+        },
+        {
+          "path": "packages/ai-guard/src/providers.ts",
+          "line": 227,
+          "end_line": 243
+        }
+      ]
+    },
+    {
+      "id": "scanner",
+      "lane": "scan",
+      "col": 0,
+      "type": "backend",
+      "label": "services/scanner",
+      "sublabel": "owner-verified",
+      "sources": [
+        {
+          "path": "services/scanner/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "services/scanner/src/index.ts",
+          "line": 224,
+          "end_line": 256
+        },
+        {
+          "path": "services/scanner/README.md",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "cyfind",
+      "lane": "scan",
+      "col": 1,
+      "type": "external",
+      "label": "Cyfind engine",
+      "sublabel": "autonomous pentest",
+      "sources": [
+        {
+          "path": "services/scanner/src/engine.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "services/scanner/src/engine.ts",
+          "line": 251,
+          "end_line": 258
+        }
+      ]
+    },
+    {
+      "id": "retest",
+      "lane": "scan",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Retest verdict",
+      "sublabel": "fixed / reproduced",
+      "sources": [
+        {
+          "path": "services/scanner/src/index.ts",
+          "line": 160,
+          "end_line": 171
+        },
+        {
+          "path": "services/scanner/src/remediation.ts",
+          "line": 26,
+          "end_line": 31
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "lane": "scan",
+      "col": 3,
+      "type": "database",
+      "label": "Remediation status",
+      "sublabel": "verified_fixed only by retest",
+      "sources": [
+        {
+          "path": "services/scanner/src/remediation.ts",
+          "line": 1,
+          "end_line": 5
+        },
+        {
+          "path": "services/scanner/src/remediation.ts",
+          "line": 12,
+          "end_line": 22
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "portal-ask",
+      "from": "portal",
+      "to": "endpoints",
+      "label": "own data only",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "verifier-ask",
+      "from": "verifier",
+      "to": "endpoints",
+      "label": "check results",
+      "role": "branch"
+    },
+    {
+      "id": "scanner-draft",
+      "from": "scanner",
+      "to": "endpoints",
+      "label": "one finding",
+      "role": "branch"
+    },
+    {
+      "id": "scanner-engine",
+      "from": "scanner",
+      "to": "cyfind",
+      "label": "scan, retest",
+      "role": "branch"
+    },
+    {
+      "id": "engine-verdict",
+      "from": "cyfind",
+      "to": "retest",
+      "role": "branch"
+    },
+    {
+      "id": "verdict-status",
+      "from": "retest",
+      "to": "status",
+      "label": "sets status",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "to-rules",
+      "from": "endpoints",
+      "to": "rules",
+      "role": "main"
+    },
+    {
+      "id": "rules-pass",
+      "from": "rules",
+      "to": "redact",
+      "label": "allowed",
+      "role": "main"
+    },
+    {
+      "id": "rules-refuse",
+      "from": "rules",
+      "to": "template",
+      "label": "refused",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "redact-fence",
+      "from": "redact",
+      "to": "fence",
+      "role": "main"
+    },
+    {
+      "id": "fence-call",
+      "from": "fence",
+      "to": "guarded",
+      "role": "main"
+    },
+    {
+      "id": "call-model",
+      "from": "guarded",
+      "to": "featherless",
+      "label": "no tools",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "model-out",
+      "from": "featherless",
+      "to": "validate",
+      "label": "JSON / text",
+      "role": "main"
+    },
+    {
+      "id": "valid",
+      "from": "validate",
+      "to": "answer",
+      "label": "passes",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "invalid",
+      "from": "validate",
+      "to": "template",
+      "label": "fails / off",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "answer-out",
+      "from": "answer",
+      "to": "decides",
+      "label": "advice only",
+      "role": "main"
+    },
+    {
+      "id": "template-out",
+      "from": "template",
+      "to": "decides",
+      "label": "template text",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "AI never decides",
+      "items": [
+        "No tools, no keys, no chain writes; a reply that claims an action is rejected",
+        "Document match, query results, priority and deadline are computed by code",
+        "Only a Cyfind retest verdict can mark a finding verified_fixed or still_vulnerable"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Untrusted input",
+      "items": [
+        "Questions, documents and scan evidence are masked, cut and fenced as data",
+        "Governance explanations see decoded calldata only, never the proposer's reason"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Providers",
+      "items": [
+        "ELISE_AI_PROVIDER: off (default), featherless, anthropic, claude-cli",
+        "Misconfiguration means off with a reason; every feature has a no-AI path"
+      ]
+    }
+  ]
+}

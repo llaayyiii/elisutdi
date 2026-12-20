@@ -1,0 +1,408 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  padding: 64px 24px 12vh;
+}
+.card {
+  grid-column: span 2;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 85% 100%, #30203855, transparent 65%), #13141d;
+  color: #e8e5ef;
+}
+.card:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+.card:has(.cardLink:focus-visible) {
+  outline: 2px solid #8baeff;
+  outline-offset: 5px;
+}
+.cardLink:focus-visible {
+  outline: none;
+}
+.card:has(.cardLink:hover) {
+  border-color: #ffffff52;
+}
+.visual {
+  min-height: 296px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 30px 24px 38px;
+  isolation: isolate;
+  border-bottom: 1px solid #ffffff20;
+  background:
+    radial-gradient(ellipse at 10% 15%, #244e6945, transparent 65%), radial-gradient(ellipse at 70% 85%, #67355745, transparent 65%);
+}
+.pixels {
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  opacity: 0.5;
+  background-image: repeating-conic-gradient(#82889b24 0% 25%, transparent 0% 50%);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(155deg, #000 0%, transparent 36%, transparent 65%, #000 100%);
+}
+.window {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: auto;
+  border: 1px solid #ffffff22;
+  border-radius: 10px;
+  background: #11121cdb;
+  box-shadow:
+    0 12px 32px #0003,
+    inset 0 1px 0 #ffffff09;
+  transition: transform 180ms ease-out;
+}
+.toolbar {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 11px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+.brandMark {
+  width: 12px;
+  height: 14px;
+  border: 2px solid #e2e6f7;
+  border-radius: 3px;
+  background: linear-gradient(130deg, transparent 38%, #81a8ff 39%, #81a8ff 60%, transparent 61%);
+}
+.windowLabel {
+  color: #a09dab;
+  font-size: 10px;
+  text-align: right;
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 15px 14px;
+  min-height: 166px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+}
+/* Diagrams describe implemented workflows; they do not display record results. */
+.verticalFlow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.step {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #a8b8e52a;
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: #7489c60a;
+  color: #d0cadd;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.stepIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #aabdef;
+}
+.connector {
+  flex-shrink: 0;
+  color: #9390aa;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.compareNode {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #a8b8e52a;
+  border-radius: 5px;
+  padding: 18px 5px;
+  color: #aabdef;
+  background: #7489c60a;
+}
+.compareNode strong {
+  color: #d4d0e0;
+  font-size: 12px;
+  font-weight: 500;
+}
+.compareNode span {
+  color: #a8a3b9;
+  font-size: 10px;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #b5aec6;
+  margin-top: 14px;
+  font-size: 10px;
+  text-align: center;
+}
+.sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.sources .step {
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  text-align: center;
+}
+.tree {
+  display: block;
+  width: 100%;
+  height: 35px;
+  color: #929bc27a;
+}
+.selectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 0 10px;
+  color: #c4bfd4;
+  font-size: 11px;
+}
+.selectionBranches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.selectionBranches > div,
+.fundingFlows > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #9290a9;
+}
+.selectionBranches .step {
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 66px;
+  padding: 8px;
+  text-align: center;
+}
+.chip {
+  display: block;
+  text-align: center;
+  border-radius: 4px;
+  background: #ffffff08;
+  padding: 5px 8px;
+  font-size: 10px;
+  color: #b7b1c7;
+}
+.inspections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fundingFlows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.flowTitle {
+  color: #c6c0d5;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.fundingFlows .step {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+  min-height: 57px;
+  padding: 9px;
+  text-align: center;
+}
+.diagramLabel {
+  position: absolute;
+  right: 24px;
+  bottom: 10px;
+  color: #aaa4b7;
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 25px 26px 38px;
+}
+.cardMeta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  color: #aba5bb;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.cardMeta > span:first-child {
+  font-size: 12px;
+  color: #a6a0b6;
+}
+.cardMeta > span:last-child {
+  text-align: right;
+  max-width: 80%;
+}
+.copy h3 {
+  margin-top: 18px;
+  max-width: 28ch;
+  font-size: clamp(1.3rem, 1.75vw, 1.8rem);
+  line-height: 1.2;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.copy p {
+  margin-top: 13px;
+  color: #bdb7cb;
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 24px;
+  color: #aebfea;
+  font-size: 12px;
+}
+.action svg {
+  flex-shrink: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cardLink:hover .window {
+    transform: translateY(-4px);
+  }
+}
+@media (min-width: 1100px) {
+  .card:nth-last-child(-n + 2) .visual {
+    padding-inline: 40px;
+  }
+}
+@media (max-width: 1099px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card,
+  .card:nth-last-child(-n + 2) {
+    grid-column: auto;
+  }
+}
+@media (max-width: 639px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 40px 16px 80px;
+    gap: 20px;
+  }
+  .visual {
+    min-height: 285px;
+    padding-inline: 22px;
+  }
+  .copy {
+    padding: 25px 24px 30px;
+  }
+  .copy h3 {
+    font-size: 24px;
+  }
+  .copy p {
+    font-size: 15px;
+  }
+}
+html[data-motion="reduce"] .window {
+  transition: none;
+  transform: none;
+}
+
+.stepHighlight {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid #a8bdff88;
+  border-radius: inherit;
+  background: #799cff12;
+  opacity: 0;
+  pointer-events: none;
+}
+.scanner {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 30px;
+  z-index: -1;
+  border-bottom: 1px solid #99b5ff80;
+  background: linear-gradient(transparent, #779eff14);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes pixelDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(12px, 6px, 0);
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixels {
+    animation: pixelDrift 8s ease-in-out infinite paused;
+  }
+  .visual[data-motion-running="true"] .pixels {
+    animation-play-state: running;
+  }
+}
+html[data-motion="reduce"] .pixels {
+  animation: none;
+}

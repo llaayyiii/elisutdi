@@ -1,0 +1,15 @@
+{
+  "ledger": "0x00000000000000000000000000000000000ed9e0",
+  "chainId": 31337,
+  "student": "0x24fB7aC5bD6c4F8c1fA3858493Bb1173de411854",
+  "programId": "0x66c3e53bcafce1a546bfe0a073afd31669261e12c270d960002ce626617a6a4f",
+  "feeType": 1,
+  "receipt": "0xf3f689bac0e6c82f8d23ed58fc2d3e0ce9c36daa61cab903642527974d5f05dd",
+  "refundReceipt": "0x4efabd25ae6fe82b9e8e933ca92fb5093134f78b8b7a009cb6d5c6d39e56aa40",
+  "amount": 2400000,
+  "amountSalt": "0x988fcee8565849a77474b412fbf6330f70a278744cb723af8263278b8c4d0e44",
+  "receivedHash": "0x038d5936e45d8b5684c31d8b9b51d4d0b2acc222d5c4893e605d3ff680634dc5",
+  "v": 28,
+  "r": "0xff384af0777d400d681af3c0462986c77b68686eaa7a3c3e40c2491ae5bd87bb",
+  "s": "0x3a552d5ccce8dd903c9e43c250bca251cb6154bcf5ceaa335f34e1cb7c6afdc7"
+}

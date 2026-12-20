@@ -1,0 +1,24 @@
+{
+  "name": "@elise/identity-relayer",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/hashing": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.19",
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "@elise/mock-dukcapil": "workspace:*"
+  }
+}

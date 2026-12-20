@@ -1,0 +1,17 @@
+{
+  "name": "@elise/ai-guard",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./text": "./src/text.ts",
+    "./remediation": "./src/remediation.ts",
+    "./secrets": "./src/secrets.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0"
+  }
+}

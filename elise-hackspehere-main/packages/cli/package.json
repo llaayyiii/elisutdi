@@ -1,0 +1,50 @@
+{
+  "name": "@elise/cli",
+  "version": "0.1.0",
+  "description": "ELISE SDK + CLI: Decentralized Academic Credential Verification, Besu EVM Consortium & Base Public Anchoring Tooling",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "bin": {
+    "elise": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepack": "node build.ts",
+    "pack:check": "node scripts/prepublish-check.ts"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "^1.0.8",
+    "commander": "^12.0.0",
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/hashing": "workspace:*",
+    "@elise/stateproof": "workspace:*",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.9.0"
+  }
+}

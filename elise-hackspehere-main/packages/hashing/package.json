@@ -1,0 +1,18 @@
+{
+  "name": "@elise/hashing",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./typed-data": "./src/typed-data.ts",
+    "./fixtures": "./src/fixtures.ts",
+    "./contexts": "./src/contexts.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "^1.0.8",
+    "viem": "^2.57.0"
+  }
+}

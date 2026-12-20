@@ -1,0 +1,19 @@
+{
+  // Node 24 runs these .ts files directly (type stripping), so: explicit .ts imports, no enums/namespaces.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  },
+  "include": ["packages/*/**/*.ts", "services/*/**/*.ts", "mocks/*/**/*.ts", "infra/*/**/*.ts", "tests/*/**/*.ts", "scripts/*.ts"],
+  "exclude": ["**/node_modules"]
+}

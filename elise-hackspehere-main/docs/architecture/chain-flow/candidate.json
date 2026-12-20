@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ELISE contracts: what is on-chain, what stays off-chain",
+    "locale": "en",
+    "output": "docs/architecture/chain-flow/elise-chain-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "397bdc59b2611886129b2e08e214347be2888bee"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Off-chain data (real data, never on-chain)"
+        },
+        "backend": {
+          "label": "Off-chain service"
+        },
+        "security": {
+          "label": "On-chain contract (stores only hashes)"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "siakad",
+      "type": "external",
+      "label": "SIAKAD",
+      "sublabel": "grades \u00b7 yudisium",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        185,
+        54
+      ],
+      "sources": [
+        {
+          "path": "mocks/siakad/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "feeder",
+      "type": "external",
+      "label": "Neo Feeder",
+      "sublabel": "PDDikti web service",
+      "pos": [
+        40,
+        190
+      ],
+      "size": [
+        185,
+        54
+      ],
+      "sources": [
+        {
+          "path": "mocks/neo-feeder/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "external",
+      "label": "Campus files",
+      "sublabel": "AES-256-GCM, encrypted at campus",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        185,
+        54
+      ],
+      "sources": [
+        {
+          "path": "services/campus-adapter/src/documents.ts",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "wallet",
+      "type": "external",
+      "label": "Student wallets + VC",
+      "sublabel": "per-context salts, disclosures",
+      "pos": [
+        40,
+        370
+      ],
+      "size": [
+        185,
+        54
+      ],
+      "sources": [
+        {
+          "path": "packages/hashing/src/contexts.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "type": "security",
+      "label": "AcademicAnchor",
+      "sublabel": "dual attestation \u00b7 commit\u2013reveal",
+      "tag": "stores: roots + status",
+      "pos": [
+        320,
+        120
+      ],
+      "size": [
+        220,
+        150
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 2,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "type": "security",
+      "label": "DocumentRegistry",
+      "sublabel": "notarise files by SHA-256",
+      "tag": "stores: file hash",
+      "pos": [
+        320,
+        300
+      ],
+      "size": [
+        220,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 2,
+          "end_line": 12
+        },
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "did",
+      "type": "security",
+      "label": "EthereumDIDRegistry",
+      "sublabel": "did:ethr (ERC-1056) \u00b7 meta-tx",
+      "tag": "stores: salted NIK",
+      "pos": [
+        320,
+        392
+      ],
+      "size": [
+        220,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 2,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "id": "diploma",
+      "type": "security",
+      "label": "DiplomaSBT",
+      "sublabel": "soulbound diploma (ERC-5192)",
+      "tag": "stores: VC hash, salted NIM",
+      "pos": [
+        620,
+        60
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 2,
+          "end_line": 13
+        },
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "ktm",
+      "type": "security",
+      "label": "StudentCardRegistry",
+      "sublabel": "digital KTM, signed off-chain",
+      "tag": "stores: card hash",
+      "pos": [
+        620,
+        146
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 2,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "type": "security",
+      "label": "PaymentLedger",
+      "sublabel": "append-only, bank + campus",
+      "tag": "stores: salted receipt",
+      "pos": [
+        620,
+        232
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 2,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "id": "fund",
+      "type": "security",
+      "label": "EducationFund",
+      "sublabel": "scholarship payout from ALIGNED data",
+      "tag": "stores: amount commitment",
+      "pos": [
+        620,
+        318
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 2,
+          "end_line": 9
+        },
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "id": "fee",
+      "type": "security",
+      "label": "FeeSchedule",
+      "sublabel": "official tariffs, versioned",
+      "tag": "stores: amounts (public)",
+      "pos": [
+        620,
+        404
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/FeeSchedule.sol",
+          "line": 2,
+          "end_line": 12
+        },
+        {
+          "path": "contracts/src/FeeSchedule.sol",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "id": "objection",
+      "type": "security",
+      "label": "ObjectionRegistry",
+      "sublabel": "student objections, EIP-712",
+      "tag": "stores: state + hashes",
+      "pos": [
+        620,
+        490
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/ObjectionRegistry.sol",
+          "line": 2,
+          "end_line": 13
+        },
+        {
+          "path": "contracts/src/ObjectionRegistry.sol",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "admin of every contract \u00b7 timelock",
+      "tag": "stores: proposals",
+      "pos": [
+        620,
+        576
+      ],
+      "size": [
+        230,
+        74
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 2,
+          "end_line": 13
+        },
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "id": "anchoringjob",
+      "type": "backend",
+      "label": "anchoring-job",
+      "sublabel": "reads consortium block hash",
+      "pos": [
+        930,
+        120
+      ],
+      "size": [
+        200,
+        60
+      ],
+      "sources": [
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "id": "anchorreg",
+      "type": "security",
+      "label": "AnchorRegistry",
+      "sublabel": "records consortium block hashes",
+      "tag": "never overwritten",
+      "pos": [
+        930,
+        220
+      ],
+      "size": [
+        200,
+        92
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 2,
+          "end_line": 8
+        },
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 12
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Off-chain \u00b7 real data never leaves (UU PDP)",
+      "wraps": [
+        "siakad",
+        "feeder",
+        "files",
+        "wallet"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "On-chain \u00b7 consortium (Besu QBFT) \u2014 only hashes",
+      "wraps": [
+        "anchor",
+        "docs",
+        "did",
+        "diploma",
+        "ktm",
+        "payment",
+        "fund",
+        "fee",
+        "objection",
+        "council"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "On-chain \u00b7 public (Base Sepolia)",
+      "wraps": [
+        "anchorreg"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "siakad-anchor",
+      "from": "siakad",
+      "to": "anchor",
+      "label": "Merkle root only",
+      "variant": "emphasis"
+    },
+    {
+      "id": "feeder-anchor",
+      "from": "feeder",
+      "to": "anchor",
+      "label": "recomputed root"
+    },
+    {
+      "id": "files-docs",
+      "from": "files",
+      "to": "docs",
+      "label": "SHA-256 only"
+    },
+    {
+      "id": "wallet-did",
+      "from": "wallet",
+      "to": "did",
+      "label": "salted NIK only"
+    },
+    {
+      "id": "job-anchorreg",
+      "from": "anchoringjob",
+      "to": "anchorreg",
+      "label": "block hash",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Everything on-chain is a fingerprint",
+      "items": [
+        "Only Merkle roots, SHA-256 hashes, salted commitments and signatures go on-chain",
+        "Real data \u2014 grades, NIM, NIK, files, amounts \u2014 stays off-chain in SIAKAD and at the campus (UU PDP)",
+        "Exception: FeeSchedule stores official tariffs in the clear, because they are public"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "AcademicAnchor is the switch",
+      "items": [
+        "DiplomaSBT, StudentCardRegistry, DocumentRegistry, PaymentLedger, EducationFund, FeeSchedule and ObjectionRegistry all read programIssuer() and paused() from it",
+        "Credentials and funds also prove a record against that semester's ALIGNED (Verified) root with a Merkle proof",
+        "A council key rotation or a guardian pause takes effect across every contract at once"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Two independent writers, append-only",
+      "items": [
+        "AcademicAnchor (campus + PDDikti, commit\u2013reveal) and PaymentLedger (bank + campus) each need two parties",
+        "Entries are append-only, so a record that was deleted or altered off-chain stays visible on-chain",
+        "EthereumDIDRegistry binds a salted NIK commitment through a relayer with EIP-712 meta-transactions"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Governance and public proof",
+      "items": [
+        "GovernanceCouncil holds the admin role of every contract; changes execute only after a public timelock",
+        "anchoring-job copies the consortium block hash to AnchorRegistry on Base Sepolia",
+        "Anyone can then check the consortium's history was never rewritten, without trusting ELISE"
+      ]
+    }
+  ]
+}

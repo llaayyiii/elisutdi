@@ -1,0 +1,116 @@
+// /mahasiswa/beasiswa: scholarship and aid disbursements, applications, confirming funds received, the proof page.
+import { defineMessages } from '../../core.ts'
+
+export default defineMessages({
+  en: {
+    'mahasiswa.funds.metaTitle': 'Scholarships & aid',
+    'mahasiswa.funds.title': 'Scholarships & aid',
+    'mahasiswa.funds.lead':
+      'KIP Kuliah and other scholarships (local government, foundations, CSR) paid out from the data the campus and PDDikti agreed on. Once the money arrives, sign the amount you actually received: the same as the funder promised is recorded as “received in full”, a different amount as “received short”.',
+    'mahasiswa.funds.noServices': 'No funder services are configured yet (FUND_SERVICES).',
+    'mahasiswa.funds.empty': 'No scholarships or aid yet',
+    'mahasiswa.funds.emptyBody': 'Funds appear here once a funder approves you as a recipient.',
+    'mahasiswa.funds.fallbackName': 'Education fund',
+    'mahasiswa.funds.description': '{funder} · {semester} · living allowance {amount}',
+    'mahasiswa.funds.promised': 'Promised',
+    'mahasiswa.funds.credited': 'Credited to your account',
+    'mahasiswa.funds.paidOut': 'Paid out',
+    'mahasiswa.funds.noChain': 'The ELISE network is not configured, so the confirmation cannot be signed.',
+    'mahasiswa.funds.submit': 'Confirm funds received',
+    'mahasiswa.funds.acknowledged':
+      'Funds recorded as <b>received in full</b>: you signed on {date}. The funder and auditors see this payout as complete.',
+    'mahasiswa.funds.disputed':
+      'On {date} you signed for a different amount than promised ({amount}). This payout is recorded as <b>received short</b>; the funder and auditors can see it, without the amount being revealed on the network.',
+    'mahasiswa.funds.proof': 'Proof of receipt',
+    'mahasiswa.funds.cancelReason': 'Reason for cancellation: {reason}',
+    'mahasiswa.funds.tech.wallet': 'Recipient wallet',
+    'mahasiswa.funds.tech.commitment': 'Amount commitment (amountHash)',
+    'mahasiswa.funds.tech.receipt': 'Tuition (UKT) receipt from this fund',
+    'mahasiswa.funds.wallet.purpose': 'Signs the scholarship amount you actually received.',
+    'mahasiswa.funds.wallet.registered': 'Funders pay aid to this address.',
+    'mahasiswa.apply.title': 'Scholarship applications',
+    'mahasiswa.apply.lead':
+      'Application windows opened by funders. Your campus confirms you are an active student from a verified report, then the funder decides.',
+    'mahasiswa.apply.window': '{fund} · {funder} · {semester} · living allowance {amount}',
+    'mahasiswa.apply.closes': ' · closes {date}',
+    'mahasiswa.apply.applied': 'You have applied in this window; its status is below.',
+    'mahasiswa.apply.submit': 'Apply',
+    'mahasiswa.apply.pending': 'Sending…',
+    'mahasiswa.apply.statement': 'Short statement',
+    'mahasiswa.apply.statementHint':
+      '{min}–{max} characters: your situation and why you meet the criteria. Only the funder reads it; the campus only confirms your active status.',
+    'mahasiswa.apply.document': 'Supporting document (optional)',
+    'mahasiswa.apply.documentHint':
+      'PDF, PNG, or JPEG, up to 2 MB, for example a certificate of low income. Stored encrypted at the funder’s service, not recorded on the ELISE network.',
+    'mahasiswa.apply.mine': 'My applications',
+    'mahasiswa.apply.filed': 'Applied {date}',
+    'mahasiswa.apply.file': ' · file {name}',
+    'mahasiswa.apply.rejectedByCampus': 'Rejected by the campus: {reason}',
+    'mahasiswa.apply.rejectedByFunder': 'Rejected by the funder: {reason}',
+    'mahasiswa.apply.next.DIAJUKAN': 'Waiting for the campus to confirm that you are an active student.',
+    'mahasiswa.apply.next.DIVERIFIKASI_KAMPUS': 'The campus has confirmed; waiting for the funder’s decision.',
+    'mahasiswa.apply.next.DISETUJUI':
+      'Approved by the funder. Once the bank pays it out, the funds appear below and you confirm the amount received.',
+    'mahasiswa.apply.error.studentOnly': 'Only students can apply for scholarships.',
+    'mahasiswa.apply.error.window': 'Unknown application window.',
+    'mahasiswa.apply.error.statement': 'Write a short statement, {min}–{max} characters.',
+    'mahasiswa.apply.error.file': 'The supporting document is over 2 MB.',
+    'mahasiswa.apply.done': 'Your application to {funder} was sent. Your campus confirms your active status, then the funder decides.',
+  },
+  id: {
+    'mahasiswa.funds.metaTitle': 'Beasiswa & bantuan dana',
+    'mahasiswa.funds.title': 'Beasiswa & bantuan dana',
+    'mahasiswa.funds.lead':
+      'KIP Kuliah dan beasiswa lain (pemerintah daerah, yayasan, CSR) yang dicairkan dari data yang disepakati kampus dan PDDikti. Setelah dana masuk, tanda tangani jumlah yang benar-benar Anda terima: sama dengan yang dijanjikan pemberi dana tercatat “diterima utuh”, berbeda tercatat “diterima kurang”.',
+    'mahasiswa.funds.noServices': 'Belum ada layanan pemberi dana yang dikonfigurasi (FUND_SERVICES).',
+    'mahasiswa.funds.empty': 'Belum ada beasiswa atau bantuan dana',
+    'mahasiswa.funds.emptyBody': 'Dana muncul di sini setelah pemberi dana menyetujui Anda sebagai penerima.',
+    'mahasiswa.funds.fallbackName': 'Dana pendidikan',
+    'mahasiswa.funds.description': '{funder} · {semester} · biaya hidup {amount}',
+    'mahasiswa.funds.promised': 'Dijanjikan',
+    'mahasiswa.funds.credited': 'Masuk ke rekening',
+    'mahasiswa.funds.paidOut': 'Dicairkan',
+    'mahasiswa.funds.noChain': 'Jaringan ELISE belum dikonfigurasi; konfirmasi tidak bisa ditandatangani.',
+    'mahasiswa.funds.submit': 'Konfirmasi dana diterima',
+    'mahasiswa.funds.acknowledged':
+      'Dana tercatat <b>diterima utuh</b>: Anda menandatanganinya pada {date}. Pemberi dana dan auditor melihat pencairan ini selesai.',
+    'mahasiswa.funds.disputed':
+      'Anda menandatangani jumlah yang berbeda dari yang dijanjikan ({amount}) pada {date}. Pencairan ini tercatat <b>diterima kurang</b>; pemberi dana dan auditor melihatnya, tanpa angka jumlahnya dibuka di jaringan.',
+    'mahasiswa.funds.proof': 'Bukti penerimaan dana',
+    'mahasiswa.funds.cancelReason': 'Alasan pembatalan: {reason}',
+    'mahasiswa.funds.tech.wallet': 'Dompet penerima',
+    'mahasiswa.funds.tech.commitment': 'Komitmen jumlah (amountHash)',
+    'mahasiswa.funds.tech.receipt': 'Struk UKT dari dana ini',
+    'mahasiswa.funds.wallet.purpose': 'Menandatangani jumlah dana beasiswa yang benar-benar Anda terima.',
+    'mahasiswa.funds.wallet.registered': 'Pemberi dana mencairkan bantuan ke alamat ini.',
+    'mahasiswa.apply.title': 'Pengajuan beasiswa',
+    'mahasiswa.apply.lead':
+      'Jendela pengajuan yang dibuka pemberi dana. Kampus memverifikasi status aktif Anda dari laporan terverifikasi, lalu pemberi dana memutuskan.',
+    'mahasiswa.apply.window': '{fund} · {funder} · {semester} · biaya hidup {amount}',
+    'mahasiswa.apply.closes': ' · ditutup {date}',
+    'mahasiswa.apply.applied': 'Anda sudah mengajukan di jendela ini; statusnya ada di bawah.',
+    'mahasiswa.apply.submit': 'Ajukan',
+    'mahasiswa.apply.pending': 'Mengirim…',
+    'mahasiswa.apply.statement': 'Pernyataan singkat',
+    'mahasiswa.apply.statementHint':
+      '{min}–{max} karakter: kondisi Anda dan mengapa Anda memenuhi kriteria. Hanya pemberi dana yang membacanya; kampus hanya memverifikasi status aktif.',
+    'mahasiswa.apply.document': 'Berkas pendukung (opsional)',
+    'mahasiswa.apply.documentHint':
+      'PDF, PNG, atau JPEG, maksimal 2 MB, mis. surat keterangan tidak mampu. Disimpan terenkripsi di layanan pemberi dana, tidak tercatat di jaringan ELISE.',
+    'mahasiswa.apply.mine': 'Pengajuan saya',
+    'mahasiswa.apply.filed': 'Diajukan {date}',
+    'mahasiswa.apply.file': ' · berkas {name}',
+    'mahasiswa.apply.rejectedByCampus': 'Ditolak kampus: {reason}',
+    'mahasiswa.apply.rejectedByFunder': 'Ditolak pemberi dana: {reason}',
+    'mahasiswa.apply.next.DIAJUKAN': 'Menunggu kampus memverifikasi bahwa Anda mahasiswa aktif.',
+    'mahasiswa.apply.next.DIVERIFIKASI_KAMPUS': 'Kampus sudah memverifikasi; menunggu keputusan pemberi dana.',
+    'mahasiswa.apply.next.DISETUJUI':
+      'Disetujui pemberi dana. Setelah dicairkan bank, dana muncul di bawah dan Anda mengonfirmasi jumlah yang diterima.',
+    'mahasiswa.apply.error.studentOnly': 'Hanya mahasiswa yang dapat mengajukan beasiswa.',
+    'mahasiswa.apply.error.window': 'Jendela pengajuan tidak dikenal.',
+    'mahasiswa.apply.error.statement': 'Tulis pernyataan singkat, {min}–{max} karakter.',
+    'mahasiswa.apply.error.file': 'Berkas pendukung lebih dari 2 MB.',
+    'mahasiswa.apply.done':
+      'Pengajuan ke {funder} terkirim. Kampus Anda memverifikasi status mahasiswa aktif, lalu pemberi dana memutuskan.',
+  },
+})

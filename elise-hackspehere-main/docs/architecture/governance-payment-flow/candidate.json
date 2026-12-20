@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ELISE governance and payment flow: council timelock, bank settles, campus books",
+    "locale": "en",
+    "output": "docs/architecture/governance-payment-flow/elise-governance-payment-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a3b43e73e8f03e7f8db69efc3e7999647d7ff549"
+    },
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "call"
+        },
+        "emphasis": {
+          "label": "main chain write"
+        },
+        "security": {
+          "label": "guardian action or gate check"
+        },
+        "return": {
+          "label": "reply"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "gov",
+      "type": "security",
+      "label": "Governance service",
+      "sublabel": "Kemdikti superadmin",
+      "sources": [
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 140,
+          "end_line": 175
+        },
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 17,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "admin of every contract",
+      "sources": [
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 4,
+          "end_line": 18
+        },
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 104,
+          "end_line": 138
+        },
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 206,
+          "end_line": 225
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "type": "database",
+      "label": "AcademicAnchor",
+      "sublabel": "programIssuer · pause",
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 18,
+          "end_line": 31
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 149,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "PaymentLedger",
+      "sublabel": "append-only, two writers",
+      "sources": [
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 10,
+          "end_line": 25
+        },
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 88,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "type": "backend",
+      "label": "Bank gateway",
+      "sublabel": "BANK_KEY",
+      "sources": [
+        {
+          "path": "services/bank-gateway/README.md",
+          "line": 1,
+          "end_line": 22
+        },
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 275,
+          "end_line": 290
+        },
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 373
+        }
+      ]
+    },
+    {
+      "id": "campus",
+      "type": "backend",
+      "label": "Campus adapter",
+      "sublabel": "programIssuer key",
+      "sources": [
+        {
+          "path": "services/campus-adapter/src/payments.ts",
+          "line": 1,
+          "end_line": 4
+        },
+        {
+          "path": "services/campus-adapter/src/payments.ts",
+          "line": 136,
+          "end_line": 160
+        },
+        {
+          "path": "services/campus-adapter/src/payments.ts",
+          "line": 258
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "frontend",
+      "label": "Public verifier",
+      "sublabel": "kwitansi page",
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 63,
+          "end_line": 68
+        },
+        {
+          "path": "packages/credentials/src/reads.ts",
+          "line": 102,
+          "end_line": 125
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 158,
+      "to": 310,
+      "label": "1 · Proposal from a fixed template"
+    },
+    {
+      "from": 328,
+      "to": 544,
+      "label": "2 · Timelock, execute, emergency pause"
+    },
+    {
+      "from": 562,
+      "to": 814,
+      "label": "3 · Payment recorded by two writers"
+    },
+    {
+      "from": 838,
+      "to": 990,
+      "label": "4 · Kwitansi check"
+    }
+  ],
+  "messages": [
+    {
+      "id": "propose",
+      "from": "gov",
+      "to": "council",
+      "y": 176,
+      "label": "propose(target, calldata, reasonHash)",
+      "variant": "emphasis",
+      "note": "templates only; reason text published at /public/registry"
+    },
+    {
+      "id": "queued",
+      "from": "council",
+      "to": "gov",
+      "y": 250,
+      "label": "Proposed + Queued",
+      "variant": "return",
+      "note": "1 government approval, 0 campus; public queue"
+    },
+    {
+      "id": "execute",
+      "from": "gov",
+      "to": "council",
+      "y": 346,
+      "label": "execute(id) after COUNCIL_DELAY",
+      "note": "7 days in production, 120 s in the demo"
+    },
+    {
+      "id": "anchor-call",
+      "from": "council",
+      "to": "anchor",
+      "y": 420,
+      "label": "rotateIssuer / registerProgram / unpause",
+      "variant": "emphasis"
+    },
+    {
+      "id": "grant-bank",
+      "from": "council",
+      "to": "ledger",
+      "y": 452,
+      "label": "grantRole(BANK, bank)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pause",
+      "from": "gov",
+      "to": "anchor",
+      "y": 484,
+      "label": "pause() as GUARDIAN",
+      "variant": "security",
+      "note": "immediate; ends after pauseWindow (14 days)"
+    },
+    {
+      "id": "settle",
+      "from": "bank",
+      "to": "ledger",
+      "y": 580,
+      "label": "settle(programId, receipt, feeType)",
+      "variant": "emphasis",
+      "note": "salted receiptHash; tariff and double-charge flags off-chain"
+    },
+    {
+      "id": "notify",
+      "from": "bank",
+      "to": "campus",
+      "y": 654,
+      "label": "POST /payments/notify (HMAC)",
+      "note": "campus recomputes the receipt hash"
+    },
+    {
+      "id": "book",
+      "from": "campus",
+      "to": "ledger",
+      "y": 728,
+      "label": "book(programId, receipt, feeType)",
+      "variant": "emphasis",
+      "note": "fee type must match the bank's entry"
+    },
+    {
+      "id": "issuer-check",
+      "from": "ledger",
+      "to": "anchor",
+      "y": 802,
+      "label": "isProgram() / programIssuer()",
+      "variant": "security"
+    },
+    {
+      "id": "kwitansi-read",
+      "from": "verifier",
+      "to": "ledger",
+      "y": 856,
+      "label": "entry(programId, receipt) + refund()",
+      "note": "receipt hash recomputed in the browser"
+    },
+    {
+      "id": "kwitansi-result",
+      "from": "ledger",
+      "to": "verifier",
+      "y": 930,
+      "label": "bankAt + campusAt",
+      "variant": "return",
+      "note": "Recorded by bank and campus, or Not booked by the campus"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Nothing changes quietly",
+      "items": [
+        "Deploy hands DEFAULT_ADMIN_ROLE of every contract to the council and the deployer renounces its own",
+        "Default council: one Kemdikti superadmin (requiredGov 1, requiredCampus 0); every change is a public, timelocked proposal",
+        "The superadmin is also the GUARDIAN: it can pause at once, but only the council ends a pause early"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Two writers, no delete",
+      "items": [
+        "Bank and campus write the same (programId, receipt) entry independently",
+        "A payment the campus never booked, or later removed from SIAKAD, stays visible as bankAt > 0, campusAt = 0",
+        "Refunds: recordRefund by the bank, confirmRefund signed by the recipient (EIP-712)"
+      ]
+    }
+  ]
+}

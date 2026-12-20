@@ -1,0 +1,870 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kontrak ELISE v2: siapa boleh melakukan apa",
+    "output": "docs/architecture/contracts/elise-contracts.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d1af12beff9e48370638eb46804182dbd6e28a91"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Kontrak"
+        },
+        "security": {
+          "label": "Dewan tata kelola"
+        },
+        "external": {
+          "label": "Aktor / kunci"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "authority",
+      "type": "external",
+      "label": "PDDikti · AUTHORITY",
+      "sublabel": "kunci pddikti-attester",
+      "pos": [
+        480,
+        40
+      ],
+      "size": [
+        200,
+        60
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 18,
+          "end_line": 28
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 231,
+          "end_line": 242
+        },
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "superadmin",
+      "type": "external",
+      "label": "Superadmin Kemdikti",
+      "sublabel": "anggota dewan tunggal · GUARDIAN",
+      "pos": [
+        760,
+        40
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 30,
+          "end_line": 36
+        },
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 17,
+          "end_line": 24
+        },
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "pubcouncil",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "Base Sepolia · anggota sama",
+      "tag": "1 pemerintah · 0 kampus · 7 hari",
+      "pos": [
+        1160,
+        36
+      ],
+      "size": [
+        190,
+        68
+      ],
+      "sources": [
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 1,
+          "end_line": 16
+        },
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 146,
+          "end_line": 184
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "AnchorRegistry",
+      "sublabel": "0x93b2…C7d1 · chain 84532",
+      "tag": "hash blok, tak ditimpa",
+      "pos": [
+        1160,
+        150
+      ],
+      "size": [
+        190,
+        68
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 6,
+          "end_line": 13
+        },
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 27,
+          "end_line": 48
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "admin kontrak konsorsium",
+      "tag": "1 pemerintah · 0 kampus · masa tunggu",
+      "pos": [
+        800,
+        310
+      ],
+      "size": [
+        200,
+        72
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 4,
+          "end_line": 18
+        },
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 227,
+          "end_line": 230
+        },
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 250,
+          "end_line": 267
+        }
+      ]
+    },
+    {
+      "id": "anchorer",
+      "type": "external",
+      "label": "ANCHORER",
+      "sublabel": "kunci anchoring-job",
+      "pos": [
+        1410,
+        40
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 23
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "type": "backend",
+      "label": "AcademicAnchor",
+      "sublabel": "laporan dikunci dua pihak → Terverifikasi / Data berbeda",
+      "tag": "sumber programIssuer · paused() · status · verifyRecord",
+      "pos": [
+        40,
+        450
+      ],
+      "size": [
+        1200,
+        100
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 7,
+          "end_line": 34
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 149,
+          "end_line": 203
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 218,
+          "end_line": 262
+        }
+      ]
+    },
+    {
+      "id": "did",
+      "type": "backend",
+      "label": "EthereumDIDRegistry",
+      "sublabel": "ERC-1056 · tanpa admin",
+      "pos": [
+        40,
+        310
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 7,
+          "end_line": 14
+        },
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 57,
+          "end_line": 80
+        },
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "relayer",
+      "type": "external",
+      "label": "identity-relayer",
+      "sublabel": "kunci gas, tanpa peran",
+      "pos": [
+        40,
+        150
+      ],
+      "size": [
+        170,
+        60
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 24
+        },
+        {
+          "path": "services/identity-relayer/src/registry.ts",
+          "line": 42,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "student",
+      "type": "external",
+      "label": "Dompet mahasiswa",
+      "sublabel": "Privy / demo · EIP-712",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/signing.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "apps/web/components/wallet.tsx",
+          "line": 1,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "objection",
+      "type": "backend",
+      "label": "ObjectionRegistry",
+      "sublabel": "keberatan · tanpa admin",
+      "pos": [
+        40,
+        620
+      ],
+      "size": [
+        140,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/ObjectionRegistry.sol",
+          "line": 9,
+          "end_line": 22
+        },
+        {
+          "path": "contracts/src/ObjectionRegistry.sol",
+          "line": 102,
+          "end_line": 149
+        },
+        {
+          "path": "contracts/src/ObjectionRegistry.sol",
+          "line": 199,
+          "end_line": 208
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "type": "backend",
+      "label": "DocumentRegistry",
+      "sublabel": "hash berkas · tanpa admin",
+      "pos": [
+        200,
+        620
+      ],
+      "size": [
+        140,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 6,
+          "end_line": 18
+        },
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 58,
+          "end_line": 81
+        },
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 97,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "fees",
+      "type": "backend",
+      "label": "FeeSchedule",
+      "sublabel": "tarif resmi · tanpa admin",
+      "pos": [
+        360,
+        620
+      ],
+      "size": [
+        125,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/FeeSchedule.sol",
+          "line": 7,
+          "end_line": 18
+        },
+        {
+          "path": "contracts/src/FeeSchedule.sol",
+          "line": 61,
+          "end_line": 88
+        },
+        {
+          "path": "contracts/src/FeeTypes.sol",
+          "line": 4,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "sbt",
+      "type": "backend",
+      "label": "DiplomaSBT",
+      "sublabel": "ijazah · admin dewan",
+      "pos": [
+        505,
+        620
+      ],
+      "size": [
+        140,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 8,
+          "end_line": 19
+        },
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 74,
+          "end_line": 111
+        },
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 145,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "type": "backend",
+      "label": "StudentCardRegistry",
+      "sublabel": "KTM digital · admin dewan",
+      "pos": [
+        665,
+        620
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 7,
+          "end_line": 24
+        },
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 108,
+          "end_line": 177
+        },
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 231,
+          "end_line": 250
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "backend",
+      "label": "PaymentLedger",
+      "sublabel": "pembayaran · admin dewan",
+      "pos": [
+        835,
+        620
+      ],
+      "size": [
+        140,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 10,
+          "end_line": 29
+        },
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 88,
+          "end_line": 139
+        },
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 181,
+          "end_line": 194
+        }
+      ]
+    },
+    {
+      "id": "fund",
+      "type": "backend",
+      "label": "EducationFund",
+      "sublabel": "beasiswa · admin dewan",
+      "pos": [
+        1095,
+        620
+      ],
+      "size": [
+        140,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 10,
+          "end_line": 29
+        },
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 86,
+          "end_line": 161
+        },
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 175,
+          "end_line": 181
+        }
+      ]
+    },
+    {
+      "id": "campus",
+      "type": "external",
+      "label": "Kunci kampus · programIssuer",
+      "sublabel": "satu kunci per prodi · dipegang campus-adapter",
+      "pos": [
+        40,
+        800
+      ],
+      "size": [
+        940,
+        64
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 159,
+          "end_line": 164
+        },
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 1
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 20,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "type": "external",
+      "label": "Bank mitra · BANK",
+      "sublabel": "bank-gateway",
+      "pos": [
+        1000,
+        800
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 96,
+          "end_line": 101
+        },
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "id": "funder",
+      "type": "external",
+      "label": "Pemberi dana · FUNDER",
+      "sublabel": "Puslapdik · Pemprov (kip-service)",
+      "pos": [
+        1170,
+        800
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "contracts/script/Deploy.s.sol",
+          "line": 103,
+          "end_line": 105
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 44,
+          "end_line": 58
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Chain konsorsium · Besu QBFT 4 validator / anvil (lokal) · chain 902026",
+      "wraps": [
+        "council",
+        "anchor",
+        "did",
+        "objection",
+        "docs",
+        "fees",
+        "sbt",
+        "cards",
+        "ledger",
+        "fund"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Chain publik · Base Sepolia",
+      "wraps": [
+        "pubcouncil",
+        "registry"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "superadmin-council",
+      "from": "superadmin",
+      "to": "council",
+      "label": "usul · setujui · jalankan",
+      "variant": "security"
+    },
+    {
+      "id": "superadmin-anchor",
+      "from": "superadmin",
+      "to": "anchor",
+      "label": "jeda darurat",
+      "variant": "security",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "id": "superadmin-pubcouncil",
+      "from": "superadmin",
+      "to": "pubcouncil",
+      "label": "usul · setujui",
+      "variant": "security"
+    },
+    {
+      "id": "pubcouncil-registry",
+      "from": "pubcouncil",
+      "to": "registry",
+      "label": "admin: correctLatest",
+      "variant": "security"
+    },
+    {
+      "id": "anchorer-registry",
+      "from": "anchorer",
+      "to": "registry",
+      "label": "anchor(blok, hash)"
+    },
+    {
+      "id": "council-anchor",
+      "from": "council",
+      "to": "anchor",
+      "label": "DEFAULT_ADMIN: prodi · rotasi kunci · peran · akhiri jeda",
+      "variant": "security"
+    },
+    {
+      "id": "authority-anchor",
+      "from": "authority",
+      "to": "anchor",
+      "label": "attestRoot · reveal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "campus-anchor",
+      "from": "campus",
+      "to": "anchor",
+      "label": "commitRoot · reveal",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    {
+      "id": "campus-objection",
+      "from": "campus",
+      "to": "objection",
+      "label": "file* · respond · resolve"
+    },
+    {
+      "id": "campus-docs",
+      "from": "campus",
+      "to": "docs",
+      "label": "record · revoke"
+    },
+    {
+      "id": "campus-fees",
+      "from": "campus",
+      "to": "fees",
+      "label": "publish"
+    },
+    {
+      "id": "campus-sbt",
+      "from": "campus",
+      "to": "sbt",
+      "label": "mint · revoke"
+    },
+    {
+      "id": "campus-cards",
+      "from": "campus",
+      "to": "cards",
+      "label": "issue · renew · revoke"
+    },
+    {
+      "id": "campus-ledger",
+      "from": "campus",
+      "to": "ledger",
+      "label": "book"
+    },
+    {
+      "id": "objection-anchor",
+      "from": "objection",
+      "to": "anchor",
+      "label": "issuer · AUTHORITY · paused"
+    },
+    {
+      "id": "docs-anchor",
+      "from": "docs",
+      "to": "anchor",
+      "label": "issuer · paused"
+    },
+    {
+      "id": "fees-anchor",
+      "from": "fees",
+      "to": "anchor",
+      "label": "issuer · paused"
+    },
+    {
+      "id": "sbt-anchor",
+      "from": "sbt",
+      "to": "anchor",
+      "label": "status · bukti"
+    },
+    {
+      "id": "cards-anchor",
+      "from": "cards",
+      "to": "anchor",
+      "label": "status · bukti"
+    },
+    {
+      "id": "ledger-anchor",
+      "from": "ledger",
+      "to": "anchor",
+      "label": "issuer · paused"
+    },
+    {
+      "id": "fund-anchor",
+      "from": "fund",
+      "to": "anchor",
+      "label": "status · bukti"
+    },
+    {
+      "id": "fund-ledger",
+      "from": "fund",
+      "to": "ledger",
+      "label": "cek struk"
+    },
+    {
+      "id": "bank-ledger",
+      "from": "bank",
+      "to": "ledger",
+      "label": "settle · refund · confirmRefund*"
+    },
+    {
+      "id": "bank-fund",
+      "from": "bank",
+      "to": "fund",
+      "label": "settle"
+    },
+    {
+      "id": "funder-fund",
+      "from": "funder",
+      "to": "fund",
+      "label": "createFund · authorize · acknowledge*"
+    },
+    {
+      "id": "student-relayer",
+      "from": "student",
+      "to": "relayer",
+      "label": "tanda tangan EIP-712"
+    },
+    {
+      "id": "relayer-did",
+      "from": "relayer",
+      "to": "did",
+      "label": "setAttributeSigned"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Laporan semester dikunci dua pihak",
+      "items": [
+        "commitRoot: kunci kampus mengunci sidik jari laporannya; revisi wajib reasonHash",
+        "attestRoot: PDDikti (AUTHORITY) mengunci sidik jari hasil hitungannya sendiri dari Neo Feeder",
+        "reveal baru bisa setelah keduanya terkunci; sama → Terverifikasi (ALIGNED), beda → Data berbeda (DISCREPANCY)",
+        "Ijazah, KTM aktif, dan persetujuan dana wajib status ALIGNED + verifyRecord (bukti Merkle)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Hak yang diturunkan dari AcademicAnchor",
+      "items": [
+        "Kunci kampus = programIssuer: ijazah, KTM, book pembayaran, dokumen, tarif resmi, tanggapan keberatan",
+        "rotateIssuer oleh dewan langsung mencabut kunci lama di semua kontrak; address(0) menangguhkan prodi",
+        "paused() menghentikan penulisan di semua kontrak konsorsium kecuali DID; jeda GUARDIAN berakhir sendiri (14 hari)",
+        "ObjectionRegistry: eskalasi dan putusan setelah eskalasi oleh PDDikti (AUTHORITY)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Tata kelola: satu superadmin + masa tunggu",
+      "items": [
+        "Bawaan: requiredGov = 1, requiredCampus = 0; superadmin Kemdikti satu-satunya anggota dan GUARDIAN",
+        "Masa tunggu 7 hari (Base Sepolia 604800 s; demo lokal 120 s); maksimum 90 hari",
+        "Dewan multi-pihak (≥2 pemerintah + ≥1 kampus) cukup dengan COUNCIL_CAMPUS dan ambang lebih tinggi",
+        "Dewan = DEFAULT_ADMIN di AcademicAnchor, DiplomaSBT, StudentCardRegistry, PaymentLedger, EducationFund; deployer melepas haknya",
+        "DocumentRegistry, FeeSchedule, ObjectionRegistry, DID tanpa admin; admin KTM hanya setMaxValidity"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Tanda tangan mahasiswa (*)",
+      "items": [
+        "Ditandatangani di dompet mahasiswa (EIP-712), dikirim pihak lain yang membayar gas",
+        "file keberatan → campus-adapter; confirmRefund → bank-gateway; acknowledge dana → kip-service; NIK → identity-relayer",
+        "PaymentLedger dan FeeSchedule mewarisi kode biaya FeeTypes (UKT … LAINNYA); EducationFund.settle merujuk struk bank di PaymentLedger"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Dua chain",
+      "items": [
+        "Konsorsium: Besu QBFT 4 validator (Kemdikti, LLDIKTI, PTN, PTS), blok 2 detik; anvil di lokal",
+        "Chain publik Base Sepolia: AnchorRegistry 0x93b2CCBb4ecf21f8104efe8801265794a7BCC7d1, admin dewan publik 0x2bA3…afDD",
+        "AnchorRegistry tidak pernah menimpa; dewan publik hanya bisa memundurkan latestBlock (correctLatest)"
+      ]
+    }
+  ]
+}

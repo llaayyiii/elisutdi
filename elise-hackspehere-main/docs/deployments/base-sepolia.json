@@ -1,0 +1,16 @@
+{
+  "network": "Base Sepolia",
+  "chainId": 84532,
+  "rpc": "https://sepolia.base.org",
+  "contracts": {
+    "GovernanceCouncil": "0x2bA3B425b8C7511d8a0e610f7BC93489D553afDD",
+    "AnchorRegistry": "0x93b2CCBb4ecf21f8104efe8801265794a7BCC7d1"
+  },
+  "roles": {
+    "superadmin": "0xFdc9aab6aaC5C8ec37E617eEf3d48fE9cb0D1DFd",
+    "anchorer": "0x5f480653994f40023760Ca09F1ECF19adDa49DB6"
+  },
+  "council": { "requiredGov": 1, "requiredCampus": 0, "delaySeconds": 604800 },
+  "verification": "Sourcify exact_match",
+  "deployedAt": "2026-11-21"
+}

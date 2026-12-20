@@ -1,0 +1,1257 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arsitektur ELISE: dua pihak, satu sidik jari",
+    "output": "docs/architecture/overview/elise-overview.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d1af12beff9e48370638eb46804182dbd6e28a91"
+    },
+    "views": [
+      {
+        "id": "laporan",
+        "label": "Laporan semester",
+        "focus": [
+          "kampus",
+          "portal",
+          "campus",
+          "siakad",
+          "feeder",
+          "attester",
+          "anchor"
+        ],
+        "note": "Kampus dan PDDikti menghitung sidik jari yang sama secara terpisah."
+      },
+      {
+        "id": "verifikasi",
+        "label": "Verifikasi publik",
+        "focus": [
+          "mahasiswa",
+          "wallet",
+          "publik",
+          "verifier",
+          "anchor",
+          "registry",
+          "anchoring",
+          "verifyapi",
+          "hr"
+        ],
+        "note": "Paket di fragmen URL, dibuktikan terhadap hash blok di Base Sepolia."
+      },
+      {
+        "id": "dana",
+        "label": "Pembayaran dan dana",
+        "focus": [
+          "funders",
+          "kip",
+          "bank",
+          "bankgw",
+          "dana",
+          "feeder"
+        ],
+        "note": "Bank dan kampus mencatat struk yang sama; dana hanya untuk laporan Terverifikasi."
+      },
+      {
+        "id": "tata-kelola",
+        "label": "Tata kelola, identitas, AI",
+        "focus": [
+          "pemerintah",
+          "governance",
+          "council",
+          "anchor",
+          "relayer",
+          "did",
+          "dukcapil",
+          "aiassist",
+          "aiguard",
+          "providers"
+        ],
+        "note": "Satu superadmin dengan masa tunggu; NIK dicek Dukcapil; AI tanpa kunci."
+      }
+    ],
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Aktor & sistem luar (mock)"
+        },
+        "frontend": {
+          "label": "Aplikasi tanpa kunci chain"
+        },
+        "backend": {
+          "label": "Service lembaga (satu kunci)"
+        },
+        "security": {
+          "label": "Kontrak, dompet & pagar AI"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "kampus",
+      "type": "external",
+      "label": "Kampus",
+      "sublabel": "admin · dosen",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        130,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 157,
+          "end_line": 179
+        },
+        {
+          "path": "services/campus-adapter/src/auth.ts",
+          "line": 31,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "pemerintah",
+      "type": "external",
+      "label": "Pemerintah",
+      "sublabel": "superadmin Kemdikti · PDDikti",
+      "pos": [
+        190,
+        40
+      ],
+      "size": [
+        180,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 26,
+          "end_line": 35
+        },
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 30,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "lldikti",
+      "type": "external",
+      "label": "LLDIKTI",
+      "sublabel": "hanya baca",
+      "pos": [
+        390,
+        40
+      ],
+      "size": [
+        110,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 26,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "funders",
+      "type": "external",
+      "label": "Pemberi dana",
+      "sublabel": "Puslapdik · Pemprov",
+      "pos": [
+        520,
+        40
+      ],
+      "size": [
+        140,
+        56
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/parties.ts",
+          "line": 44,
+          "end_line": 58
+        }
+      ]
+    },
+    {
+      "id": "mahasiswa",
+      "type": "external",
+      "label": "Mahasiswa",
+      "sublabel": "dompet sendiri",
+      "pos": [
+        680,
+        40
+      ],
+      "size": [
+        120,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 208,
+          "end_line": 223
+        }
+      ]
+    },
+    {
+      "id": "publik",
+      "type": "external",
+      "label": "Publik",
+      "sublabel": "tanpa login",
+      "pos": [
+        960,
+        40
+      ],
+      "size": [
+        190,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/route.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal apps/web",
+      "sublabel": "tanpa kunci chain · JWT 60 s",
+      "pos": [
+        40,
+        150
+      ],
+      "size": [
+        200,
+        150
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/services.ts",
+          "line": 1,
+          "end_line": 36
+        },
+        {
+          "path": "apps/web/lib/chain.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/web/lib/db.ts",
+          "line": 1,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "wallet",
+      "type": "security",
+      "label": "Dompet di browser",
+      "sublabel": "Privy / demo · EIP-712",
+      "tag": "kunci tidak ke server",
+      "pos": [
+        770,
+        150
+      ],
+      "size": [
+        120,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/web/components/wallet.tsx",
+          "line": 1,
+          "end_line": 45
+        },
+        {
+          "path": "apps/web/components/privy-wallet.tsx",
+          "line": 50,
+          "end_line": 70
+        },
+        {
+          "path": "apps/web/components/demo-wallet.tsx",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "frontend",
+      "label": "Verifier publik",
+      "sublabel": "apps/verifier · di browser",
+      "tag": "paket di #fragmen URL",
+      "pos": [
+        960,
+        150
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/App.tsx",
+          "line": 29,
+          "end_line": 66
+        },
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 1,
+          "end_line": 48
+        },
+        {
+          "path": "packages/stateproof/src/index.ts",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "siakad",
+      "type": "external",
+      "label": "SIAKAD (mock)",
+      "sublabel": "nilai · yudisium",
+      "pos": [
+        310,
+        300
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "sources": [
+        {
+          "path": "mocks/siakad/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "campus",
+      "type": "backend",
+      "label": "campus-adapter ×prodi",
+      "sublabel": "CAMPUS_KEY",
+      "pos": [
+        290,
+        390
+      ],
+      "size": [
+        200,
+        150
+      ],
+      "sources": [
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 231,
+          "end_line": 270
+        }
+      ]
+    },
+    {
+      "id": "feeder",
+      "type": "external",
+      "label": "Neo Feeder (mock)",
+      "sublabel": "WS PDDikti · akun per pihak",
+      "pos": [
+        310,
+        580
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "sources": [
+        {
+          "path": "mocks/neo-feeder/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "attester",
+      "type": "backend",
+      "label": "pddikti-attester",
+      "sublabel": "AUTHORITY_KEY",
+      "pos": [
+        290,
+        670
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/pddikti-attester/src/index.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "services/pddikti-attester/src/index.ts",
+          "line": 102,
+          "end_line": 144
+        }
+      ]
+    },
+    {
+      "id": "governance",
+      "type": "backend",
+      "label": "governance",
+      "sublabel": "SUPERADMIN_KEY · GUARDIAN",
+      "pos": [
+        290,
+        774
+      ],
+      "size": [
+        200,
+        110
+      ],
+      "sources": [
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "services/governance/src/index.ts",
+          "line": 142,
+          "end_line": 175
+        }
+      ]
+    },
+    {
+      "id": "kip",
+      "type": "backend",
+      "label": "kip-service ×2",
+      "sublabel": "FUNDER_KEY · satu per pemberi",
+      "pos": [
+        290,
+        924
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/kip-service/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        },
+        {
+          "path": "infra/local/src/main.ts",
+          "line": 772,
+          "end_line": 790
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "type": "external",
+      "label": "Bank mitra",
+      "sublabel": "core bank (mock) · VA · payout",
+      "pos": [
+        310,
+        1028
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "sources": [
+        {
+          "path": "mocks/bank/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        },
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 151,
+          "end_line": 160
+        }
+      ]
+    },
+    {
+      "id": "bankgw",
+      "type": "backend",
+      "label": "bank-gateway",
+      "sublabel": "BANK_KEY",
+      "pos": [
+        290,
+        1118
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        },
+        {
+          "path": "services/bank-gateway/src/index.ts",
+          "line": 280,
+          "end_line": 343
+        }
+      ]
+    },
+    {
+      "id": "relayer",
+      "type": "backend",
+      "label": "identity-relayer",
+      "sublabel": "RELAYER_KEY · gas saja",
+      "pos": [
+        290,
+        1222
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/identity-relayer/src/index.ts",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "services/identity-relayer/src/registry.ts",
+          "line": 42,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "dukcapil",
+      "type": "external",
+      "label": "Dukcapil (mock)",
+      "sublabel": "cocok / tidak cocok",
+      "pos": [
+        310,
+        1326
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "sources": [
+        {
+          "path": "mocks/dukcapil/src/index.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "anchoring",
+      "type": "backend",
+      "label": "anchoring-job",
+      "sublabel": "ANCHOR_KEY · chain publik",
+      "pos": [
+        290,
+        1416
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 178,
+          "end_line": 193
+        }
+      ]
+    },
+    {
+      "id": "verifyapi",
+      "type": "backend",
+      "label": "verify-api",
+      "sublabel": "tanpa kunci chain · API key",
+      "pos": [
+        290,
+        1520
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/verify-api/src/index.ts",
+          "line": 1,
+          "end_line": 10
+        },
+        {
+          "path": "services/verify-api/src/index.ts",
+          "line": 84,
+          "end_line": 99
+        }
+      ]
+    },
+    {
+      "id": "hr",
+      "type": "external",
+      "label": "Pemberi kerja / HR",
+      "sublabel": "sistem HR · portal CPNS",
+      "pos": [
+        310,
+        1624
+      ],
+      "size": [
+        160,
+        50
+      ],
+      "sources": [
+        {
+          "path": "services/verify-api/src/index.ts",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "scanner",
+      "type": "backend",
+      "label": "scanner",
+      "sublabel": "tanpa kunci · peran pemerintah",
+      "pos": [
+        290,
+        1714
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/scanner/src/index.ts",
+          "line": 1,
+          "end_line": 5
+        },
+        {
+          "path": "services/scanner/src/engine.ts",
+          "line": 71,
+          "end_line": 102
+        }
+      ]
+    },
+    {
+      "id": "aiassist",
+      "type": "backend",
+      "label": "ai-assistant",
+      "sublabel": "tanpa kunci chain",
+      "pos": [
+        290,
+        1818
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 1,
+          "end_line": 14
+        },
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 150,
+          "end_line": 187
+        }
+      ]
+    },
+    {
+      "id": "aiguard",
+      "type": "security",
+      "label": "packages/ai-guard",
+      "sublabel": "samarkan data · validasi · audit",
+      "pos": [
+        290,
+        1922
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/guard.ts",
+          "line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "packages/ai-guard/src/privacy.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "external",
+      "label": "Penyedia model AI",
+      "sublabel": "claude-cli · anthropic · featherless",
+      "pos": [
+        290,
+        2036
+      ],
+      "size": [
+        200,
+        56
+      ],
+      "sources": [
+        {
+          "path": "packages/ai-guard/src/providers.ts",
+          "line": 1,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "kampusk",
+      "type": "security",
+      "label": "Ijazah · KTM · Dokumen",
+      "sublabel": "DiplomaSBT · StudentCard · DocumentRegistry",
+      "tag": "+ FeeSchedule · ObjectionRegistry",
+      "pos": [
+        630,
+        390
+      ],
+      "size": [
+        220,
+        70
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/DiplomaSBT.sol",
+          "line": 8,
+          "end_line": 19
+        },
+        {
+          "path": "contracts/src/StudentCardRegistry.sol",
+          "line": 7,
+          "end_line": 24
+        },
+        {
+          "path": "contracts/src/DocumentRegistry.sol",
+          "line": 6,
+          "end_line": 18
+        }
+      ]
+    },
+    {
+      "id": "anchor",
+      "type": "security",
+      "label": "AcademicAnchor",
+      "sublabel": "laporan dikunci dua pihak",
+      "tag": "Terverifikasi / Data berbeda",
+      "pos": [
+        630,
+        490
+      ],
+      "size": [
+        220,
+        330
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 7,
+          "end_line": 34
+        },
+        {
+          "path": "contracts/src/AcademicAnchor.sol",
+          "line": 218,
+          "end_line": 262
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "type": "security",
+      "label": "GovernanceCouncil",
+      "sublabel": "1 superadmin · masa tunggu",
+      "pos": [
+        630,
+        840
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/GovernanceCouncil.sol",
+          "line": 4,
+          "end_line": 18
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "id": "dana",
+      "type": "security",
+      "label": "PaymentLedger · EducationFund",
+      "sublabel": "struk ber-salt · jumlah di-hash",
+      "pos": [
+        630,
+        924
+      ],
+      "size": [
+        220,
+        258
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/PaymentLedger.sol",
+          "line": 10,
+          "end_line": 29
+        },
+        {
+          "path": "contracts/src/EducationFund.sol",
+          "line": 10,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "did",
+      "type": "security",
+      "label": "EthereumDIDRegistry",
+      "sublabel": "komitmen NIK ber-salt",
+      "pos": [
+        630,
+        1222
+      ],
+      "size": [
+        220,
+        64
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/EthereumDIDRegistry.sol",
+          "line": 7,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "security",
+      "label": "AnchorRegistry",
+      "sublabel": "Base Sepolia · 0x93b2…C7d1",
+      "tag": "hash blok konsorsium",
+      "pos": [
+        630,
+        1416
+      ],
+      "size": [
+        220,
+        168
+      ],
+      "sources": [
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 6,
+          "end_line": 13
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "README.md",
+          "line": 192,
+          "end_line": 202
+        }
+      ]
+    },
+    {
+      "id": "cyfind",
+      "type": "external",
+      "label": "Mesin pemindai Cyfind",
+      "sublabel": "SCAN_ENGINE_URL · di luar repo",
+      "pos": [
+        630,
+        1714
+      ],
+      "size": [
+        220,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/scanner/src/engine.ts",
+          "line": 104,
+          "end_line": 136
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Chain konsorsium · Besu QBFT 4 validator / anvil · hanya hash",
+      "wraps": [
+        "kampusk",
+        "anchor",
+        "council",
+        "dana",
+        "did"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Chain publik",
+      "wraps": [
+        "registry"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "AI tanpa kunci, tanpa tool",
+      "wraps": [
+        "aiassist",
+        "aiguard"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "kampus-portal",
+      "from": "kampus",
+      "to": "portal"
+    },
+    {
+      "id": "pemerintah-portal",
+      "from": "pemerintah",
+      "to": "portal"
+    },
+    {
+      "id": "lldikti-portal",
+      "from": "lldikti",
+      "to": "portal"
+    },
+    {
+      "id": "funders-portal",
+      "from": "funders",
+      "to": "portal"
+    },
+    {
+      "id": "mahasiswa-portal",
+      "from": "mahasiswa",
+      "to": "portal",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "mahasiswa-wallet",
+      "from": "mahasiswa",
+      "to": "wallet",
+      "label": "ttd EIP-712",
+      "variant": "security"
+    },
+    {
+      "id": "mahasiswa-publik",
+      "from": "mahasiswa",
+      "to": "publik",
+      "label": "bagikan tautan #paket"
+    },
+    {
+      "id": "publik-verifier",
+      "from": "publik",
+      "to": "verifier",
+      "label": "buka tautan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "portal-campus",
+      "from": "portal",
+      "to": "campus"
+    },
+    {
+      "id": "portal-attester",
+      "from": "portal",
+      "to": "attester"
+    },
+    {
+      "id": "portal-governance",
+      "from": "portal",
+      "to": "governance"
+    },
+    {
+      "id": "portal-kip",
+      "from": "portal",
+      "to": "kip"
+    },
+    {
+      "id": "portal-bankgw",
+      "from": "portal",
+      "to": "bankgw"
+    },
+    {
+      "id": "portal-relayer",
+      "from": "portal",
+      "to": "relayer"
+    },
+    {
+      "id": "portal-verifyapi",
+      "from": "portal",
+      "to": "verifyapi"
+    },
+    {
+      "id": "portal-scanner",
+      "from": "portal",
+      "to": "scanner"
+    },
+    {
+      "id": "portal-aiassist",
+      "from": "portal",
+      "to": "aiassist"
+    },
+    {
+      "id": "campus-siakad",
+      "from": "campus",
+      "to": "siakad",
+      "label": "snapshot"
+    },
+    {
+      "id": "campus-feeder",
+      "from": "campus",
+      "to": "feeder",
+      "label": "kirim nilai",
+      "variant": "emphasis"
+    },
+    {
+      "id": "attester-feeder",
+      "from": "attester",
+      "to": "feeder",
+      "label": "baca kiriman",
+      "variant": "emphasis"
+    },
+    {
+      "id": "kip-feeder",
+      "from": "kip",
+      "to": "feeder",
+      "label": "cek penerima"
+    },
+    {
+      "id": "campus-kampusk",
+      "from": "campus",
+      "to": "kampusk",
+      "label": "ijazah · KTM · dokumen"
+    },
+    {
+      "id": "campus-anchor",
+      "from": "campus",
+      "to": "anchor",
+      "label": "kunci laporan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "attester-anchor",
+      "from": "attester",
+      "to": "anchor",
+      "label": "hitung ulang · kunci",
+      "variant": "emphasis"
+    },
+    {
+      "id": "governance-anchor",
+      "from": "governance",
+      "to": "anchor",
+      "label": "jeda darurat",
+      "variant": "security"
+    },
+    {
+      "id": "governance-council",
+      "from": "governance",
+      "to": "council",
+      "label": "usulan · masa tunggu",
+      "variant": "security"
+    },
+    {
+      "id": "kip-dana",
+      "from": "kip",
+      "to": "dana",
+      "label": "setujui dana"
+    },
+    {
+      "id": "kip-bank",
+      "from": "kip",
+      "to": "bank",
+      "label": "payout"
+    },
+    {
+      "id": "bank-bankgw",
+      "from": "bank",
+      "to": "bankgw",
+      "label": "event bayar"
+    },
+    {
+      "id": "bankgw-dana",
+      "from": "bankgw",
+      "to": "dana",
+      "label": "catat bayar · refund"
+    },
+    {
+      "id": "relayer-did",
+      "from": "relayer",
+      "to": "did",
+      "label": "ikat NIK"
+    },
+    {
+      "id": "relayer-dukcapil",
+      "from": "relayer",
+      "to": "dukcapil",
+      "label": "cek NIK"
+    },
+    {
+      "id": "anchoring-registry",
+      "from": "anchoring",
+      "to": "registry",
+      "label": "hash blok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "verifyapi-registry",
+      "from": "verifyapi",
+      "to": "registry",
+      "label": "stateproof"
+    },
+    {
+      "id": "hr-verifyapi",
+      "from": "hr",
+      "to": "verifyapi",
+      "label": "API key"
+    },
+    {
+      "id": "scanner-cyfind",
+      "from": "scanner",
+      "to": "cyfind",
+      "label": "pindai"
+    },
+    {
+      "id": "aiassist-aiguard",
+      "from": "aiassist",
+      "to": "aiguard",
+      "label": "setiap panggilan"
+    },
+    {
+      "id": "aiguard-providers",
+      "from": "aiguard",
+      "to": "providers",
+      "label": "teks tersamar"
+    },
+    {
+      "id": "verifier-anchor",
+      "from": "verifier",
+      "to": "anchor",
+      "label": "baca kontrak"
+    },
+    {
+      "id": "verifier-registry",
+      "from": "verifier",
+      "to": "registry",
+      "label": "bukti blok di-anchor",
+      "variant": "security"
+    },
+    {
+      "id": "verifier-aiassist",
+      "from": "verifier",
+      "to": "aiassist",
+      "label": "Jelaskan hasil ini"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Jalur utama: dua pihak, satu sidik jari",
+      "items": [
+        "Kampus: snapshot SIAKAD → Merkle → kirim ke Neo Feeder → laporan dikunci (commitRoot)",
+        "PDDikti: baca kiriman hanya dari Neo Feeder → hitung ulang → dikunci (attestRoot) → dibuka",
+        "Sama → Terverifikasi, beda → Data berbeda; ijazah, KTM aktif, dan dana hanya dari laporan Terverifikasi"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Verifikasi tanpa memercayai server ELISE",
+      "items": [
+        "Mahasiswa membagikan tautan; paket bukti ada di fragmen URL dan tidak pernah dikirim ke server",
+        "Verifier membaca kontrak lewat RPC dan membuktikan ijazah/KTM dengan eth_getProof terhadap hash blok di AnchorRegistry",
+        "anchoring-job menyalin hash blok konsorsium ke Base Sepolia (0x93b2CCBb4ecf21f8104efe8801265794a7BCC7d1); pemberi kerja memakai verify-api dengan API key"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Batas kepercayaan",
+      "items": [
+        "Portal tidak memegang kunci chain: setiap aksi lewat service dengan JWT 60 detik, audience per service",
+        "Setiap service hanya memegang kuncinya sendiri (CAMPUS_KEY, AUTHORITY_KEY, SUPERADMIN_KEY, FUNDER_KEY, BANK_KEY, RELAYER_KEY, ANCHOR_KEY)",
+        "Tanda tangan mahasiswa (refund, dana, NIK, keberatan) dibuat di dompet browser; service hanya meneruskan",
+        "Superadmin Kemdikti satu-satunya anggota GovernanceCouncil; setiap perubahan lewat usulan dengan masa tunggu"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Hanya hash di chain",
+      "items": [
+        "Leaf nilai memuat NIM ber-salt; struk pembayaran ber-salt; jumlah dana hanya komitmen",
+        "Dokumen hanya SHA-256; NIK hanya komitmen ber-salt setelah dicek Dukcapil",
+        "Data pribadi tetap di SQLite tiap service; berkas terenkripsi AES-256-GCM"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "AI sebagai penasihat",
+      "items": [
+        "Hanya ai-assistant yang memanggil model, selalu lewat ai-guard (penyamaran, validasi output, audit hash)",
+        "Fitur: cek dokumen, asisten mahasiswa, tanya data, penjelasan usulan tata kelola, Jelaskan hasil ini di verifier",
+        "Mati kecuali ELISE_AI_PROVIDER di-set; AI tidak punya tool dan tidak menulis chain"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Jaringan",
+      "items": [
+        "Konsorsium: Besu QBFT 4 validator (Kemdikti, LLDIKTI, PTN, PTS), chain 902026; anvil untuk lokal",
+        "Publik: Base Sepolia (84532), atau anvil pengganti saat lokal",
+        "Mock pihak luar: SIAKAD, Neo Feeder, core bank, Dukcapil; mesin Cyfind di luar repo"
+      ]
+    }
+  ]
+}

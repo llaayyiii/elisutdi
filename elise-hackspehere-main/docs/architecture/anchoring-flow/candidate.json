@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ELISE anchoring flow: Besu consortium to Base Sepolia to the public verifier",
+    "locale": "en",
+    "output": "docs/architecture/anchoring-flow/elise-anchoring-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a3b43e73e8f03e7f8db69efc3e7999647d7ff549"
+    },
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "read"
+        },
+        "emphasis": {
+          "label": "chain write"
+        },
+        "security": {
+          "label": "trust-anchor check"
+        },
+        "dashed": {
+          "label": "optional step"
+        },
+        "return": {
+          "label": "reply"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "campus",
+      "type": "backend",
+      "label": "Campus adapter",
+      "sublabel": "programIssuer key",
+      "sources": [
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 115,
+          "end_line": 132
+        },
+        {
+          "path": "services/campus-adapter/src/index.ts",
+          "line": 387,
+          "end_line": 399
+        }
+      ]
+    },
+    {
+      "id": "besu",
+      "type": "cloud",
+      "label": "Besu QBFT consortium",
+      "sublabel": "4 validators · chain 902026",
+      "sources": [
+        {
+          "path": "infra/besu/README.md",
+          "line": 1,
+          "end_line": 25
+        },
+        {
+          "path": "infra/besu/README.md",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "type": "backend",
+      "label": "anchoring-job",
+      "sublabel": "ANCHOR_KEY · ANCHORER",
+      "sources": [
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "services/anchoring-job/src/index.ts",
+          "line": 178,
+          "end_line": 200
+        },
+        {
+          "path": "services/anchoring-job/README.md",
+          "line": 10,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "database",
+      "label": "AnchorRegistry",
+      "sublabel": "Base Sepolia · 84532",
+      "sources": [
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 6,
+          "end_line": 13
+        },
+        {
+          "path": "contracts/src/AnchorRegistry.sol",
+          "line": 32,
+          "end_line": 40
+        },
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 1,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "verifier",
+      "type": "frontend",
+      "label": "Public verifier",
+      "sublabel": "apps/verifier · browser",
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 1,
+          "end_line": 2
+        },
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 137,
+          "end_line": 171
+        },
+        {
+          "path": "packages/stateproof/src/index.ts",
+          "line": 347,
+          "end_line": 384
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "external",
+      "label": "Holder / HR reader",
+      "sublabel": "shared link",
+      "sources": [
+        {
+          "path": "apps/verifier/README.md",
+          "line": 3,
+          "end_line": 8
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 158,
+      "to": 310,
+      "label": "1 · A campus write lands in a consortium block"
+    },
+    {
+      "from": 328,
+      "to": 576,
+      "label": "2 · anchoring-job copies the head to Base Sepolia"
+    },
+    {
+      "from": 594,
+      "to": 820,
+      "label": "3 · Consortium reads in the browser"
+    },
+    {
+      "from": 838,
+      "to": 1144,
+      "label": "4 · State proof against the anchored hash"
+    }
+  ],
+  "messages": [
+    {
+      "id": "write-tx",
+      "from": "campus",
+      "to": "besu",
+      "y": 176,
+      "label": "mint / issue / record tx",
+      "variant": "emphasis",
+      "note": "QBFT block every 2 s, one validator per institution"
+    },
+    {
+      "id": "anchor-request",
+      "from": "campus",
+      "to": "job",
+      "y": 250,
+      "label": "POST /anchor/request",
+      "variant": "dashed",
+      "note": "after a diploma or KTM write; coalesced and spaced"
+    },
+    {
+      "id": "head",
+      "from": "job",
+      "to": "besu",
+      "y": 346,
+      "label": "getBlock(latest)"
+    },
+    {
+      "id": "head-reply",
+      "from": "besu",
+      "to": "job",
+      "y": 378,
+      "label": "number + hash",
+      "variant": "return"
+    },
+    {
+      "id": "read-latest",
+      "from": "job",
+      "to": "registry",
+      "y": 410,
+      "label": "latest()"
+    },
+    {
+      "id": "latest-reply",
+      "from": "registry",
+      "to": "job",
+      "y": 442,
+      "label": "latestBlock",
+      "variant": "return",
+      "note": "skip if not newer, or only empty blocks since"
+    },
+    {
+      "id": "anchor",
+      "from": "job",
+      "to": "registry",
+      "y": 516,
+      "label": "anchor(blockNumber, blockHash)",
+      "variant": "emphasis",
+      "note": "ANCHORER only; never overwritten; every 5 min"
+    },
+    {
+      "id": "open-link",
+      "from": "reader",
+      "to": "verifier",
+      "y": 612,
+      "label": "open link, package in #fragment",
+      "note": "fragment never reaches a server"
+    },
+    {
+      "id": "consortium-reads",
+      "from": "verifier",
+      "to": "besu",
+      "y": 686,
+      "label": "readDiplomaLink: credential, history(), alignedRoot",
+      "note": "VC signature vs SBT issuer; courses vs semester roots"
+    },
+    {
+      "id": "doc-lookup",
+      "from": "verifier",
+      "to": "besu",
+      "y": 760,
+      "label": "DocumentRegistry.recordsOf(sha256)",
+      "variant": "dashed",
+      "note": "file hashed in the browser, never uploaded"
+    },
+    {
+      "id": "public-latest",
+      "from": "verifier",
+      "to": "registry",
+      "y": 856,
+      "label": "latest() via public RPC",
+      "variant": "security"
+    },
+    {
+      "id": "public-reply",
+      "from": "registry",
+      "to": "verifier",
+      "y": 888,
+      "label": "anchored block number + hash",
+      "variant": "return"
+    },
+    {
+      "id": "get-header",
+      "from": "verifier",
+      "to": "besu",
+      "y": 920,
+      "label": "eth_getBlockByNumber(anchored)"
+    },
+    {
+      "id": "header-reply",
+      "from": "besu",
+      "to": "verifier",
+      "y": 952,
+      "label": "block header",
+      "variant": "return",
+      "note": "rehash keccak256(RLP(header)); must equal the anchor"
+    },
+    {
+      "id": "get-proof",
+      "from": "verifier",
+      "to": "besu",
+      "y": 1026,
+      "label": "eth_getProof(SBT or KTM slots)",
+      "variant": "security"
+    },
+    {
+      "id": "proof-reply",
+      "from": "besu",
+      "to": "verifier",
+      "y": 1058,
+      "label": "account + storage proofs",
+      "variant": "return",
+      "note": "MPT checked from stateRoot; RPC values ignored"
+    },
+    {
+      "id": "verdict",
+      "from": "verifier",
+      "to": "reader",
+      "y": 1132,
+      "label": "checks: ok / warn / fail",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Why anchor",
+      "items": [
+        "Once a block hash is on Base Sepolia the consortium operators can no longer rewrite that history",
+        "AnchorRegistry only moves forward; the public council can move latestBlock back after a bad entry, never overwrite"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "No trust in the consortium RPC",
+      "items": [
+        "@elise/stateproof hashes the header itself (Ethereum or QBFT rule) and walks the account and storage proofs",
+        "The diploma (DiplomaSBT) and KTM (StudentCardRegistry) storage is proven; grades and documents use plain consortium reads"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Freshness",
+      "items": [
+        "State written after the last anchor reads as zero, so a token minted since then shows as pending",
+        "Locally the job anchors every 30 s; on Base Sepolia every 5 min plus campus requests"
+      ]
+    }
+  ]
+}

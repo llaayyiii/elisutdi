@@ -1,0 +1,85 @@
+name: Setup ELISE toolchain
+description: Node 24 + pnpm 10 (corepack) with a cached pnpm store, and optionally Foundry with cached Soldeer deps and forge build output.
+
+inputs:
+  node:
+    description: Install Node, pnpm and the workspace dependencies
+    default: "true"
+  foundry:
+    description: Install Foundry (forge, anvil, cast) and link it into ~/.foundry/bin, where the repo's scripts look for it
+    default: "false"
+  soldeer:
+    description: Restore (or install) contracts/dependencies and the forge build cache; implies foundry
+    default: "false"
+  foundry-version:
+    description: Foundry release; keep it equal to the version used for `forge fmt` locally
+    default: v1.8.7
+
+runs:
+  using: composite
+  steps:
+    - if: inputs.node == 'true'
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+
+    - if: inputs.node == 'true'
+      id: pnpm
+      shell: bash
+      run: |
+        corepack enable
+        echo "COREPACK_ENABLE_DOWNLOAD_PROMPT=0" >> "$GITHUB_ENV"
+        echo "store=$(COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.node == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.pnpm.outputs.store }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-store-${{ runner.os }}-
+
+    - if: inputs.node == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile --prefer-offline
+
+    - if: inputs.foundry == 'true' || inputs.soldeer == 'true'
+      uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+      with:
+        version: ${{ inputs.foundry-version }}
+        cache: false
+
+    - if: inputs.foundry == 'true' || inputs.soldeer == 'true'
+      shell: bash
+      run: |
+        # infra/local and scripts/verify.ts run Foundry from ~/.foundry/bin. foundry-toolchain may already install
+        # there; linking a binary onto itself would replace it with a self-referencing symlink.
+        mkdir -p "$HOME/.foundry/bin"
+        for bin in forge anvil cast; do
+          src="$(command -v "$bin")"
+          dst="$HOME/.foundry/bin/$bin"
+          if [ "$(readlink -f "$src")" != "$(readlink -f "$dst" 2>/dev/null || echo "$dst")" ]; then ln -sf "$src" "$dst"; fi
+        done
+        "$HOME/.foundry/bin/forge" --version | head -1
+
+    - if: inputs.soldeer == 'true'
+      id: soldeer
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: contracts/dependencies
+        key: soldeer-${{ hashFiles('contracts/soldeer.lock', 'contracts/foundry.toml') }}
+
+    - if: inputs.soldeer == 'true' && steps.soldeer.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: contracts
+      run: |
+        forge soldeer install
+        git checkout -- remappings.txt
+
+    - if: inputs.soldeer == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          contracts/out
+          contracts/cache
+        key: forge-build-${{ inputs.foundry-version }}-${{ hashFiles('contracts/**/*.sol', 'contracts/foundry.toml', 'contracts/soldeer.lock') }}
+        restore-keys: forge-build-${{ inputs.foundry-version }}-

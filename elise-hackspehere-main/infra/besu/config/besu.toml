@@ -1,0 +1,27 @@
+# Shared by the four validators (docker-compose.yml adds each node's key, IP and bootnode).
+genesis-file="/network/genesis.json"
+data-path="/data"
+
+# FOREST keeps every historical state, so eth_getProof answers for any anchored block (BONSAI only keeps the last
+# 512 blocks, about 17 minutes at a 2-second block period).
+data-storage-format="FOREST"
+sync-mode="FULL"
+
+p2p-enabled=true
+p2p-port=30303
+discovery-enabled=true
+
+rpc-http-enabled=true
+rpc-http-host="0.0.0.0"
+rpc-http-port=8545
+rpc-http-api=["ETH","NET","WEB3","QBFT","TXPOOL"]
+# the public verifier reads the consortium from the browser
+rpc-http-cors-origins=["*"]
+host-allowlist=["*"]
+
+# no fee market on the consortium: zeroBaseFee in the genesis, and zero-priced transactions are mined
+min-gas-price=0
+min-priority-fee=0
+tx-pool-min-gas-price=0
+
+logging="INFO"

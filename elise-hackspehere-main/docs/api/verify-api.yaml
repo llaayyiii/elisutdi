@@ -1,0 +1,451 @@
+openapi: 3.1.0
+info:
+  title: ELISE verify-api
+  version: 1.0.0
+  summary: Employer verification of ELISE diplomas, grade proofs, digital student cards (KTM) and receipts (kwitansi).
+  description: |
+    Server-side version of the public ELISE verifier for HR systems and civil-service (CPNS) portals. A package is the
+    link the holder shares (or only its `#fragment`). The service decodes it, reads the consortium chain, proves the
+    record (diploma, KTM, grade report, payment / refund / fund disbursement) with `eth_getProof` against the block
+    anchored on the public chain and, for a record written after the last anchor, against the latest block a quorum of
+    the pinned QBFT validators signed; then returns the same structured decision the browser verifier shows.
+
+    Keys are issued by the Kemdikti superadmin in the ELISE portal (Pemerintah → API verifikasi), shown once and
+    stored only as SHA-256. Requests are logged without any package content (key, time, endpoint, number of packages,
+    HTTP status, `kind:outcome`).
+
+    Each diploma or KTM checked is also recorded for its holder, who sees in the ELISE portal ("Who checked my data")
+    the key's organisation, the time, the stated `purpose`, the names of the fields the link revealed (never their
+    values) and the outcome, and can flag a check they did not expect. The record keeps only an HMAC of the credential
+    id, never the package, a name or a NIM, and is deleted after 365 days. State a `purpose` so the holder recognises
+    your check.
+
+    A link on its own is a bearer token: whoever has it can present it. To know the person presenting a diploma or KTM
+    controls its holder address, ask for a holder proof: `POST /v1/holder/challenge` returns a challenge (a short code
+    and EIP-712 typed data, valid 5 minutes) for the credential in the package; the holder signs it in the ELISE portal
+    ("Prove I'm the holder") with the key of that credential's address and gives you back the answer code; send both
+    with `POST /v1/verify` as `holderProof`. The response's `holder.confirmed` is true only when the signer is the
+    holder address the checks proved, the challenge was issued to your key (HMAC tag), it has not expired and the answer
+    was not used before. Whether a check was holder-confirmed is shown to the holder too. Grade proofs and receipts are
+    not tied to a holder.
+
+    Bahasa Indonesia: lihat `services/verify-api/README.md`.
+servers:
+  - url: http://127.0.0.1:4727
+    description: pnpm demo (the launcher may pick another port; use the URL it prints)
+security:
+  - apiKey: []
+paths:
+  /v1/verify:
+    post:
+      summary: Verify one package
+      operationId: verify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [package]
+              properties:
+                package:
+                  type: string
+                  description: A verifier link (`https://…/ijazah/#…`) or only the part after `#`.
+                  maxLength: 16000
+                purpose: { $ref: "#/components/schemas/Purpose" }
+                holderProof:
+                  type: object
+                  description: >-
+                    Optional, for a diploma or KTM: the challenge from `POST /v1/holder/challenge` and the holder's
+                    answer to it.
+                  required: [challenge, signature]
+                  properties:
+                    challenge: { type: string, description: "The `challenge` code (ELISE-HC1.…) exactly as issued." }
+                    signature:
+                      type: string
+                      description: >-
+                        The holder's answer code from the portal (ELISE-HR1.…), or the 65-byte EIP-712 signature (0x…)
+                        over the challenge's `typedData` made by a wallet directly.
+            example:
+              package: http://127.0.0.1:4700/ijazah/#eyJ2IjozLCJ0b2tlbklkIjoxfQ.…
+              purpose: "Hiring: Junior Data Analyst"
+              holderProof:
+                challenge: ELISE-HC1.AQEAAAAAAAB6aV_b…
+                signature: ELISE-HR1.q3Jd…
+      responses:
+        "200":
+          description: >-
+            Decided. `result.valid` says no check failed. For every kind, `result.provisional: true` (status
+            `MENUNGGU_ANCHOR`, "Verified — awaiting anchor") means the record passed against the consortium RPC but is
+            not yet proven at the block anchored on the public chain; rely on it alone only once `provisional` is false
+            (`assurance: anchored`), e.g. by checking again after the next anchor. `assurance: sealed` adds that the
+            record holds at a block ≥ 2/3 of the pinned consortium validators signed (still provisional).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkedAt, result, holder]
+                properties:
+                  checkedAt: { type: string, format: date-time }
+                  result: { $ref: "#/components/schemas/Result" }
+                  holder: { $ref: "#/components/schemas/Holder" }
+        "400":
+          description: A `purpose` that is not text or longer than 120 characters, or a `holderProof` that is not
+            `{challenge, signature}` text.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422":
+          description: Not an ELISE diploma, grade, KTM or kwitansi package, or cut off when copied.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "502":
+          description: The consortium network could not be reached.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  /v1/verify/batch:
+    post:
+      summary: Verify up to 100 packages
+      description: A batch of n packages costs n against the key's per-minute budget. Results keep the input order.
+      operationId: verifyBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [packages]
+              properties:
+                packages:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items: { type: string }
+                purpose: { $ref: "#/components/schemas/Purpose" }
+      responses:
+        "200":
+          description: One entry per package, each either a result or an error.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkedAt, count, results]
+                properties:
+                  checkedAt: { type: string, format: date-time }
+                  count: { type: integer }
+                  results:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: object
+                          required: [index, result]
+                          properties:
+                            index: { type: integer }
+                            result: { $ref: "#/components/schemas/Result" }
+                        - type: object
+                          required: [index, error, status]
+                          properties:
+                            index: { type: integer }
+                            error: { type: string }
+                            status: { type: integer, enum: [422, 502] }
+        "400":
+          description: Empty list, more than 100 packages, or a `purpose` that is not text or longer than 120 characters.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /v1/holder/challenge:
+    post:
+      summary: A challenge for the holder of a diploma or KTM
+      description: >-
+        Verifies the package like `POST /v1/verify` (costs 1 against the budget) and, when the credential passes,
+        returns a challenge naming the holder address the checks proved. Show `challenge` to the person presenting the
+        credential (as text or a QR code); they answer it in the ELISE portal. The challenge is HMAC-tagged for your
+        API key, so this service stores nothing; it expires after 5 minutes. Not recorded in the holder's access log
+        (the `POST /v1/verify` that uses it is).
+      operationId: holderChallenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [package]
+              properties:
+                package: { type: string, maxLength: 16000, description: A diploma or KTM link, or only the part after `#`. }
+      responses:
+        "200":
+          description: The challenge.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challenge, kind, credentialId, holder, verifier, issuedAt, expiresAt, typedData]
+                properties:
+                  challenge: { type: string, description: "Short code (ELISE-HC1.…, about 170 characters)" }
+                  kind: { type: string, enum: [ijazah, ktm] }
+                  credentialId: { type: integer, description: SBT token id or KTM card id }
+                  holder: { type: string, description: The holder address proven on-chain (the student's diploma or card address) }
+                  verifier: { type: string, description: "How the holder sees who asks: `api:<your key's organisation>`" }
+                  issuedAt: { type: string, format: date-time }
+                  expiresAt: { type: string, format: date-time }
+                  typedData:
+                    type: object
+                    description: >-
+                      What the holder signs (eth_signTypedData_v4; integers as decimal strings). Domain: name "ELISE
+                      holder proof", version "1", the consortium chain id, verifyingContract DiplomaSBT or
+                      StudentCardRegistry. Type HolderProof(string verifier, string credential, uint256 credentialId,
+                      address holder, bytes16 nonce, uint64 issuedAt, uint64 expiresAt).
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: The credential did not pass the check (e.g. revoked, forged), so there is no proven holder.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422":
+          description: Not a diploma or KTM package (grade proofs and receipts have no holder), or unreadable.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "502":
+          description: The consortium network could not be reached.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  /health:
+    get:
+      summary: Liveness, batch size and per-minute budget
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  batchMax: { type: integer }
+                  perMinute: { type: integer }
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: "`Authorization: Bearer elise_vk_<id>_<secret>` (or the header `X-API-Key`)."
+  responses:
+    Unauthorized:
+      description: No key, an unknown key, or a revoked key.
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: Over the key's packages-per-minute budget (default 120).
+      headers:
+        Retry-After:
+          description: Seconds until enough of the budget is free again.
+          schema: { type: integer }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Purpose:
+      type: string
+      maxLength: 120
+      description: |
+        Optional. Why you are checking (e.g. the job you are hiring for), shown to the holder of each diploma or KTM in
+        the request. Trimmed, control characters stripped; missing or blank shows as "Purpose not stated". One purpose
+        covers the whole batch.
+      examples: ["Hiring: Junior Data Analyst"]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: Indonesian message. }
+    Holder:
+      description: >-
+        Whether the person presenting controls the holder address. null for a kwitansi. Without `holderProof` a
+        diploma or KTM reads `notRequested` ("Holder not confirmed (link only)"); a grade proof reads `notApplicable`.
+      type: [object, "null"]
+      required: [confirmed, code, reason, en]
+      properties:
+        confirmed: { type: boolean }
+        code:
+          type: string
+          enum:
+            [
+              confirmed,
+              notRequested,
+              notApplicable,
+              notHeld,
+              malformed,
+              wrongChain,
+              wrongContract,
+              wrongVerifier,
+              wrongCredential,
+              holderChanged,
+              notYetValid,
+              expired,
+              unknownNonce,
+              replayed,
+              badMac,
+              wrongSigner,
+            ]
+          description: >-
+            `wrongSigner`: signed by another key (the presenter does not hold the credential). `expired`: answered
+            after 5 minutes. `replayed`: this answer was already accepted once. `badMac`: the challenge was not issued
+            to this API key or was changed. `wrongCredential`: the challenge is for another diploma or card. `notHeld`:
+            the credential did not pass, so no holder is proven.
+        reason: { type: string, description: Indonesian, examples: ["Pemegang dikonfirmasi: yang menunjukkan menguasai alamat pemegang"] }
+        en: { type: string, examples: ["Holder confirmed: the person presenting controls the holder address"] }
+    Seal:
+      description: >-
+        QBFT commit seals of that block against the validator set pinned in the service's configuration (never taken
+        from the RPC); null when not checked.
+      type: [object, "null"]
+      properties:
+        state: { type: string, enum: [sealed, insufficient, notApplicable, unpinned] }
+        signers:
+          type: array
+          items:
+            type: object
+            properties:
+              address: { type: string }
+              name: { type: string, examples: [Kemdikti] }
+        total: { type: integer, examples: [4] }
+        quorum: { type: integer, examples: [3] }
+        reason: { type: string, description: "notApplicable: a development chain without QBFT seals (anvil)" }
+    Status:
+      type: object
+      required: [code, label, en]
+      description: The outcome in the ELISE glossary (docs/istilah.md).
+      properties:
+        code: { type: string, examples: [BERLAKU, MENUNGGU_ANCHOR, DICABUT, AKTIF, TIDAK_DIBUKUKAN, SESUAI, TIDAK_SAH] }
+        label: { type: string, description: Indonesian label, examples: [Dicabut] }
+        en: { type: string, description: English label, examples: [Revoked] }
+    Check:
+      type: object
+      required: [id, status, detail]
+      properties:
+        id:
+          type: string
+          description: >-
+            Check id from @elise/credentials (e.g. issuer, notRevoked, state, bank). Every kind has `anchored` (the
+            record at the anchored block: ok proven, warn not yet covered or proof unavailable, fail contradicts the RPC)
+            and may have `sealed` (the record at the latest validator-signed block, or a short seal count on the anchored
+            block).
+        status: { type: string, enum: [ok, warn, fail] }
+        detail: { type: string, description: Plain-language Indonesian text, as the verifier page shows it. }
+    Issuer:
+      type: [object, "null"]
+      description: The issuing program from the network configuration; null when the content is not verified or unknown.
+      properties:
+        programId: { type: string }
+        campus: { type: string }
+        prodi: { type: string }
+    Result:
+      type: object
+      required: [kind, valid, provisional, assurance, proof, outcome, status, issuer, checks]
+      properties:
+        kind: { type: string, enum: [ijazah, nilai, ktm, kwitansi] }
+        valid: { type: boolean, description: "No check failed. Read `provisional` too." }
+        provisional:
+          type: boolean
+          description: >-
+            The result passes (ijazah valid, ktm aktif, nilai valid, kwitansi valid), but the record is not proven at
+            the consortium block anchored on the public chain (proof pending, unavailable, or the record is newer than
+            the last anchor). Status `MENUNGGU_ANCHOR` / "Terverifikasi — menunggu anchor" / "Verified — awaiting
+            anchor".
+        assurance:
+          type: string
+          enum: [anchored, sealed, consortium]
+          description: >-
+            What the answer rests on. `anchored`: the record is proven at the anchored block. `sealed`: written after
+            the last anchor, proven at the latest block ≥ 2/3 of the pinned QBFT validators signed (evidence, not
+            final; `provisional` stays true). `consortium`: the consortium RPC alone (proof pending or unavailable).
+        proof:
+          type: object
+          description: The proofs behind the result; block numbers as decimal strings.
+          required: [anchored, sealed]
+          properties:
+            anchored:
+              description: The record at the latest consortium block anchored on the public chain; null when not tried.
+              type: [object, "null"]
+              properties:
+                state: { type: string, enum: [proven, unavailable] }
+                blockNumber: { type: string }
+                reason: { type: string }
+                seal: { $ref: "#/components/schemas/Seal" }
+            sealed:
+              description: >-
+                Only when the anchored block does not cover the record and validators are pinned: the record at the
+                latest validator-signed block; `holds` is whether it gives the same answer.
+              type: [object, "null"]
+              properties:
+                state: { type: string, enum: [proven, unavailable] }
+                blockNumber: { type: string }
+                holds: { type: boolean }
+                reason: { type: string }
+                seal: { $ref: "#/components/schemas/Seal" }
+        outcome:
+          type: string
+          description: |
+            ijazah: valid | provisional | revoked | notFound | invalid (valid = proven at the anchored block) ·
+            nilai: valid | revised | reported | unknown | invalid ·
+            ktm: aktif | kedaluwarsa | dicabut | digantikan | palsu | tidak-ditemukan (the card state) ·
+            kwitansi: valid | unbooked | pending | disputed | unknown | invalid.
+            `invalid`: the record at the anchored block contradicts the consortium RPC. A passing result not yet
+            proven at the anchored block has provisional: true.
+        status: { $ref: "#/components/schemas/Status" }
+        issuer: { $ref: "#/components/schemas/Issuer" }
+        checks:
+          type: array
+          items: { $ref: "#/components/schemas/Check" }
+        tokenId: { type: integer, description: ijazah }
+        anchored:
+          description: "ijazah: the SBT storage proven at the latest consortium block anchored on the public chain"
+          type: object
+          properties:
+            state: { type: string, enum: [proven, pending, unavailable] }
+            blockNumber: { type: string }
+            reason: { type: string }
+        subject:
+          description: "ijazah: the holder's name, degree and GPA; null unless the signed content is verified"
+          type: [object, "null"]
+          properties:
+            name: { type: string }
+            title: { type: string }
+            awardingBody: { type: string }
+            gpa: { type: string }
+            semesterId: { type: integer }
+        disclosures:
+          description: "ijazah: each course the holder revealed and whether it matches"
+          type: array
+          items:
+            type: object
+            properties:
+              semesterId: { type: integer }
+              courseCode: { type: string }
+              title: { type: string }
+              ok: { type: boolean }
+        hiddenCourses: { type: integer }
+        holderAddress:
+          type: [string, "null"]
+          description: >-
+            ijazah, ktm: the holder address the checks proved (the student's address for that credential only); null
+            unless the diploma is valid / the card active and authentic. Holder proofs are checked against it.
+        semesterId: { type: integer, description: nilai }
+        reportStatus: { $ref: "#/components/schemas/Status" }
+        record:
+          description: "nilai: the grade, only when it matches the verified report"
+          type: [object, "null"]
+          properties:
+            courseCode: { type: string }
+            letterGrade: { type: string }
+            scoreX100: { type: integer }
+            credits: { type: integer }
+        cardId: { type: integer, description: ktm }
+        authentic: { type: boolean, description: "ktm: the card is the one the campus issued, whatever its state" }
+        validUntil: { type: [string, "null"], format: date-time }
+        revokedAt: { type: [string, "null"], format: date-time }
+        revealed:
+          description: "ktm: the fields the holder chose to reveal (photo left out), only on an authentic card"
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              label: { type: string }
+              value: { type: string }
+        receipt: { type: string, enum: [pembayaran, refund, dana], description: kwitansi }
+        genuine: { type: boolean, description: "kwitansi: every field matches what the chain holds" }

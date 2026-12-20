@@ -1,0 +1,14 @@
+{
+  "registry": "0x00000000000000000000000000000000000ab1e0",
+  "chainId": 31337,
+  "student": "0x24fB7aC5bD6c4F8c1fA3858493Bb1173de411854",
+  "programId": "0x66c3e53bcafce1a546bfe0a073afd31669261e12c270d960002ce626617a6a4f",
+  "semesterId": 20251,
+  "kind": 1,
+  "subject": "0x79c0d7d2f2ed72d7baab6e32d20329f1a33dd2eb4002b00bd5b3806dbccf693a",
+  "evidenceHash": "0x788bc42d26ce8970007442f13aea773663240c27faa5b4ae28cb4a289031fe6d",
+  "nonce": 0,
+  "v": 27,
+  "r": "0x3bf18dc17e4c7dfb19e7b663a974e1ac2e1bfdc66ccee1697deccf88c8ef2e92",
+  "s": "0x1ce6f72a849f5911c1ae75ec13bf87d955a96e98e94911758c1a2cc8f364bcc8"
+}

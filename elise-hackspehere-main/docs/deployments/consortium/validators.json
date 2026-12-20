@@ -1,0 +1,13 @@
+{
+  "network": "ELISE konsorsium (Hyperledger Besu QBFT)",
+  "chainId": 902026,
+  "consensus": "QBFT",
+  "quorum": "ceil(2n/3): 3 of 4",
+  "validators": [
+    { "address": "0x83d7E5aE50587F6DCc8b649260EAD88651F42BD6", "name": "Kemdikti" },
+    { "address": "0xB61286a8003364e2EE4A9E7b19fA055706afC83C", "name": "LLDIKTI" },
+    { "address": "0x7Dce2803B7CcA27C5877993cDfbe9a3D164Faaa2", "name": "PTN" },
+    { "address": "0x31dcc473c6285310A2a89c2a8E5d126527395Ab0", "name": "PTS" }
+  ],
+  "source": "infra/besu genesis (pnpm besu:init); addresses only, never keys"
+}

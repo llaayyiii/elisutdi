@@ -1,0 +1,15 @@
+{
+  "name": "@elise/ai-eval",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ai:eval": "node src/run.ts"
+  },
+  "dependencies": {
+    "@elise/ai-assistant": "workspace:*",
+    "@elise/ai-guard": "workspace:*",
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/local": "workspace:*"
+  }
+}

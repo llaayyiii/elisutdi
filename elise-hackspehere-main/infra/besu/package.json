@@ -1,0 +1,23 @@
+{
+  "name": "@elise/besu",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "init": "node src/cli.ts init",
+    "up": "node src/cli.ts up",
+    "down": "node src/cli.ts down",
+    "reset": "node src/cli.ts reset",
+    "status": "node src/cli.ts status"
+  },
+  "dependencies": {
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/stateproof": "workspace:*"
+  }
+}

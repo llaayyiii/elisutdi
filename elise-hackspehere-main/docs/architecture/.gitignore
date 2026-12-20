@@ -1,0 +1,4 @@
+# archify verification receipts; only candidate.json and the .html are kept
+*.json
+!candidate.json
+review-*/

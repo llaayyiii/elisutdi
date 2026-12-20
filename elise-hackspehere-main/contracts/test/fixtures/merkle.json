@@ -1,0 +1,120 @@
+{
+  "programId": "0x66c3e53bcafce1a546bfe0a073afd31669261e12c270d960002ce626617a6a4f",
+  "semesterId": 20251,
+  "root": "0x01bae3c0bfed2204f2148116b4b4b90ea3d5bc9848fdc2fba36e9a2e684aa0d9",
+  "count": 8,
+  "leaves": [
+    {
+      "nimHash": "0x4f3b050e08da0974b4c265f3db7709eb67edcb51b8333124c9b370f302da8e8d",
+      "courseCode": "IF2201",
+      "credits": 3,
+      "letterGrade": "A",
+      "scoreX100": 8850,
+      "version": 1,
+      "leaf": "0x02550de114372e44c62b0bbf7321f69a549c32a364e1e8b88501bf520e3800f2",
+      "proof": [
+        "0x43ae5ff0625a0c689f576351fd44d1984a1214bba37d4a0901b18354dd89fcc7",
+        "0xdcec2bdbb440b687f785b9d375f862ae0a624c917d9687038471dad3571614a2",
+        "0xf3c423aabb540f780c93da518dbb8abe030204a64ac998e54c55fc35ad86379d"
+      ]
+    },
+    {
+      "nimHash": "0xba7f638f38e51b74d374d7cfcc298dfe8d530fccf1c3f3b32b2c632f11704391",
+      "courseCode": "IF2201",
+      "credits": 3,
+      "letterGrade": "B+",
+      "scoreX100": 7925,
+      "version": 1,
+      "leaf": "0x60a554a1c3475c7d687148e5bd04e444025378c493392dbd8c96a6a2f102c505",
+      "proof": [
+        "0xa660a63152efec5f0730295b58911311a6c7d51caf4dbf63e2a2eecc35177d7a",
+        "0xb61d72460f11fd7b50125e86e5271e25d785b7e2bfb2dce46764a3abb3d21868",
+        "0xf05d1e5df1cca2e6ddf54e1bec60d4dd1d54e1f8a13dba4b71d923aa2fcd9925"
+      ]
+    },
+    {
+      "nimHash": "0x595600a5e7436a33f847c84d32ce2feb1ce99f1e76c7f147df1144cc4d844106",
+      "courseCode": "IF2201",
+      "credits": 3,
+      "letterGrade": "C",
+      "scoreX100": 6100,
+      "version": 1,
+      "leaf": "0x43ae5ff0625a0c689f576351fd44d1984a1214bba37d4a0901b18354dd89fcc7",
+      "proof": [
+        "0x02550de114372e44c62b0bbf7321f69a549c32a364e1e8b88501bf520e3800f2",
+        "0xdcec2bdbb440b687f785b9d375f862ae0a624c917d9687038471dad3571614a2",
+        "0xf3c423aabb540f780c93da518dbb8abe030204a64ac998e54c55fc35ad86379d"
+      ]
+    },
+    {
+      "nimHash": "0x4f3b050e08da0974b4c265f3db7709eb67edcb51b8333124c9b370f302da8e8d",
+      "courseCode": "IF2305",
+      "credits": 2,
+      "letterGrade": "A-",
+      "scoreX100": 8400,
+      "version": 2,
+      "leaf": "0xa660a63152efec5f0730295b58911311a6c7d51caf4dbf63e2a2eecc35177d7a",
+      "proof": [
+        "0x60a554a1c3475c7d687148e5bd04e444025378c493392dbd8c96a6a2f102c505",
+        "0xb61d72460f11fd7b50125e86e5271e25d785b7e2bfb2dce46764a3abb3d21868",
+        "0xf05d1e5df1cca2e6ddf54e1bec60d4dd1d54e1f8a13dba4b71d923aa2fcd9925"
+      ]
+    },
+    {
+      "nimHash": "0xd8b2eb80196057ff0e2de87cd9154f03b3fbac763ac4d1336cb18428d52bc315",
+      "courseCode": "IF2305",
+      "credits": 2,
+      "letterGrade": "E",
+      "scoreX100": 0,
+      "version": 1,
+      "leaf": "0x466b22cc39717e73801183d63b5ac1d1aaae5d1f93794aeccbde860abead1829",
+      "proof": [
+        "0x5cd330bc03c1355a8e6a5c796ecf05730199f9b7c17855b5b06f7de93701b5a6",
+        "0xc1650f7b92fb9afd35f9b9a9cfdcbafde2545aac3731c2d78bcfb12b6407ecd1",
+        "0xf3c423aabb540f780c93da518dbb8abe030204a64ac998e54c55fc35ad86379d"
+      ]
+    },
+    {
+      "nimHash": "0x4f3b050e08da0974b4c265f3db7709eb67edcb51b8333124c9b370f302da8e8d",
+      "courseCode": "YUDISIUM",
+      "credits": 0,
+      "letterGrade": "LULUS",
+      "scoreX100": 362,
+      "version": 1,
+      "leaf": "0xe62c889f397bf7bcc66eec368f980e9fe5722e709ff07f3658f3c14673f8230c",
+      "proof": [
+        "0xeb86893f37abb00d5c9bc95a793f83d00c47ac956166114aba11e5c14eb8e2c1",
+        "0xe55d8378080ee0d20e8a8843ec988fa4436e24a7d9a37c588759ba054ce4d980",
+        "0xf05d1e5df1cca2e6ddf54e1bec60d4dd1d54e1f8a13dba4b71d923aa2fcd9925"
+      ]
+    },
+    {
+      "nimHash": "0x9cfaebf053e5bc83b3c9a84ecf0a79ad3d9a6cab170779b674b136b11b75323c",
+      "courseCode": "@KTM",
+      "credits": 0,
+      "letterGrade": "TERDAFTAR",
+      "scoreX100": 0,
+      "version": 1,
+      "leaf": "0x5cd330bc03c1355a8e6a5c796ecf05730199f9b7c17855b5b06f7de93701b5a6",
+      "proof": [
+        "0x466b22cc39717e73801183d63b5ac1d1aaae5d1f93794aeccbde860abead1829",
+        "0xc1650f7b92fb9afd35f9b9a9cfdcbafde2545aac3731c2d78bcfb12b6407ecd1",
+        "0xf3c423aabb540f780c93da518dbb8abe030204a64ac998e54c55fc35ad86379d"
+      ]
+    },
+    {
+      "nimHash": "0xf47205392ca2229757d3d1fae8a09d76c2ab8240dee469ffa1fa8db6352923e5",
+      "courseCode": "@DANA",
+      "credits": 0,
+      "letterGrade": "TERDAFTAR",
+      "scoreX100": 0,
+      "version": 1,
+      "leaf": "0xeb86893f37abb00d5c9bc95a793f83d00c47ac956166114aba11e5c14eb8e2c1",
+      "proof": [
+        "0xe62c889f397bf7bcc66eec368f980e9fe5722e709ff07f3658f3c14673f8230c",
+        "0xe55d8378080ee0d20e8a8843ec988fa4436e24a7d9a37c588759ba054ce4d980",
+        "0xf05d1e5df1cca2e6ddf54e1bec60d4dd1d54e1f8a13dba4b71d923aa2fcd9925"
+      ]
+    }
+  ]
+}

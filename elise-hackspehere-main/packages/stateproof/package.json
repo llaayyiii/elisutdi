@@ -1,0 +1,17 @@
+{
+  "name": "@elise/stateproof",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "fixture": "node scripts/capture-fixture.ts",
+    "fixture:records": "node scripts/capture-records.ts"
+  },
+  "dependencies": {
+    "@elise/chain": "workspace:*",
+    "viem": "^2.57.0"
+  }
+}

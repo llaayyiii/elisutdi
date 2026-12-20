@@ -1,0 +1,27 @@
+{
+  "name": "@elise/local",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/public-chain.test.ts",
+    "demo": "node src/main.ts",
+    "demo:process": "node src/process-queue.ts",
+    "demo:anchor": "node src/anchor-now.ts",
+    "test:demo": "node --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/besu": "workspace:*",
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/hashing": "workspace:*",
+    "@elise/mock-dukcapil": "workspace:*",
+    "@elise/mock-siakad": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@elise/stateproof": "workspace:*",
+    "@elise/verifier": "workspace:*",
+    "viem": "^2.57.0"
+  }
+}

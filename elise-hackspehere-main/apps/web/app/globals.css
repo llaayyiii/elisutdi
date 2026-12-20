@@ -1,0 +1,417 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode is `.dark` on <html> (next-themes). `.theme-light` pins a subtree to light (the public cobalt pages). */
+@custom-variant dark (&:is(.dark *):not(.theme-light *));
+
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Light: warm off-white app, white sidebar, cobalt active chip. */
+:root,
+.theme-light {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --cobalt: #0647b3;
+  --ink: #151515;
+  --background: #f4f4f2;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #0647b3;
+  --primary-foreground: #ffffff;
+  --secondary: #ececea;
+  --secondary-foreground: #151515;
+  --muted: #ececea;
+  --muted-foreground: #5e5e5b;
+  --accent: #e7eefa;
+  --accent-foreground: #0647b3;
+  --destructive: #c4321c;
+  --destructive-foreground: #ffffff;
+  --border: #e0e0dc;
+  --input: #d3d3cf;
+  --ring: #0647b3;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #151515;
+  --sidebar-primary: #0647b3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0ed;
+  --sidebar-accent-foreground: #151515;
+  --sidebar-border: #e0e0dc;
+  --sidebar-ring: #0647b3;
+  --ok: #e8f5ec;
+  --ok-foreground: #166534;
+  --bad: #fdeceb;
+  --bad-foreground: #b42318;
+  --warn: #fff4e2;
+  --warn-foreground: #a15c07;
+  --info: #e7eefa;
+  --info-foreground: #0647b3;
+}
+
+/* Dark: ink app, cobalt sidebar, white active chip. */
+.dark {
+  color-scheme: dark;
+  --background: #151515;
+  --foreground: #f4f4f2;
+  --card: #1d1d1d;
+  --card-foreground: #f4f4f2;
+  --popover: #1d1d1d;
+  --popover-foreground: #f4f4f2;
+  --primary: #3d7bea;
+  --primary-foreground: #ffffff;
+  --secondary: #262626;
+  --secondary-foreground: #f4f4f2;
+  --muted: #242424;
+  --muted-foreground: #a3a39f;
+  --accent: #1c2a47;
+  --accent-foreground: #a9c6ff;
+  --destructive: #ff7a68;
+  --destructive-foreground: #1a0705;
+  --border: #2c2c2c;
+  --input: #383838;
+  --ring: #6fe3ff;
+  /* Neutral dark sidebar (cyfind-style): blends with the content, subtle hover/active, thin border. */
+  --sidebar: #161616;
+  --sidebar-foreground: #cfcfcc;
+  --sidebar-primary: #4f8cff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #272727;
+  --sidebar-ring: #6fe3ff;
+  --ok: #12301e;
+  --ok-foreground: #6fdc97;
+  --bad: #3a1612;
+  --bad-foreground: #ff8a7a;
+  --warn: #3a2b10;
+  --warn-foreground: #f5b84a;
+  --info: #1c2a47;
+  --info-foreground: #a9c6ff;
+}
+
+@theme inline {
+  --font-sans: "Host Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ok: var(--ok);
+  --color-ok-foreground: var(--ok-foreground);
+  --color-bad: var(--bad);
+  --color-bad-foreground: var(--bad-foreground);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* Brand constants, the same in both themes. */
+@theme {
+  --color-cobalt: #0647b3;
+  --color-ink: #151515;
+  --color-cyan: #6fe3ff;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+  /* Host Grotesk's only contextual alternate turns the x between digits into a multiplication sign, which writes every
+     "0x…" hash or address as "0×…". Hashes and addresses appear in running text too, so it is off everywhere. */
+  html {
+    font-family: var(--font-sans);
+    font-variant-ligatures: no-contextual;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* A light pulse running along the landing traces (the paths use pathLength=1000). */
+.trace-pulse {
+  stroke-dasharray: 70 930;
+  animation: trace-pulse 7s linear infinite;
+}
+@keyframes trace-pulse {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Text size (Pengaturan → Ukuran teks). Scales rem only while the dashboard shell is on the page, so the public
+   pages keep their designed type. */
+html:has([data-app-shell]) {
+  font-size: 106.25%;
+}
+html[data-text="lg"]:has([data-app-shell]) {
+  font-size: 118.75%;
+}
+html[data-text="xl"]:has([data-app-shell]) {
+  font-size: 131.25%;
+}
+
+/* Table density (Pengaturan → Kepadatan tabel). */
+html[data-density="compact"] [data-slot="table-cell"] {
+  padding-block: 0.3rem;
+}
+html[data-density="compact"] [data-slot="table-head"] {
+  height: 2.1rem;
+}
+
+/* Motion (Pengaturan → Animasi, or the device setting): CSS animations and transitions stop everywhere. */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+  animation-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+  animation-iteration-count: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+  transition-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] .trace-pulse {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion override must beat every component's own animation and transition */
+    transition-duration: 0.01ms !important;
+  }
+  .trace-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Kwitansi, refund, bukti penerimaan dana: "Simpan sebagai PDF" prints only the sheet, full width on one A4 page, in
+   light colours. Everything that is neither the sheet nor one of its ancestors leaves the layout (display, not
+   visibility, so the sidebar's reserved width and the page height go with it); the ancestors drop their own layout. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html:has([data-print-area]) {
+    /* biome-ignore lint/complexity/noImportantStyles: the dashboard's rem scaling must not apply on paper */
+    font-size: 100% !important;
+    color-scheme: light;
+  }
+  html:has([data-print-area]),
+  html:has([data-print-area]) body {
+    background: #fff;
+  }
+  body:has([data-print-area]) :not([data-print-area], [data-print-area] *, :has([data-print-area])),
+  [data-print-hide] {
+    /* biome-ignore lint/complexity/noImportantStyles: utility classes (flex, grid, sticky) on the hidden shell must lose */
+    display: none !important;
+  }
+  body:has([data-print-area]) :has([data-print-area]) {
+    display: block;
+    position: static;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+  }
+  [data-print-area] {
+    --background: #fff;
+    --foreground: #151515;
+    --card: #fff;
+    --card-foreground: #151515;
+    --muted: #ececea;
+    --muted-foreground: #4a4a47;
+    --border: #d3d3cf;
+    --primary: #0647b3;
+    --ok: #e8f5ec;
+    --ok-foreground: #166534;
+    --bad: #fdeceb;
+    --bad-foreground: #b42318;
+    --warn: #fff4e2;
+    --warn-foreground: #a15c07;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #151515;
+    background: #fff;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* KTM: "Cetak" prints only the two card faces, each on its own ID-1 page (85.6 × 54 mm, no margin). The print copy is
+   portalled to <body>; every other child of <body> is left out while it is there. */
+@page ktm {
+  size: 85.6mm 54mm;
+  margin: 0;
+}
+[data-ktm-print] {
+  display: none;
+}
+@media print {
+  body:has(> [data-ktm-print]) > :not([data-ktm-print]) {
+    display: none;
+  }
+  body > [data-ktm-print] {
+    display: block;
+    visibility: visible;
+  }
+  [data-ktm-print] > svg {
+    page: ktm;
+    display: block;
+    width: 85.6mm;
+    height: 54mm;
+    visibility: visible;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-ktm-print] > svg:last-child {
+    break-after: auto;
+  }
+  [data-ktm-print] svg * {
+    visibility: visible;
+  }
+}
+
+/* Ijazah: "Cetak" prints only the diploma (one A4 landscape page, no margin) and, when chosen, the transcript of the
+   revealed courses (A4 portrait pages). The print copy is portalled to <body>; every other child of <body> is left out
+   while it is there. */
+@page ijazah {
+  size: A4 landscape;
+  margin: 0;
+}
+@page transkrip {
+  size: A4 portrait;
+  margin: 0;
+}
+[data-diploma-print] {
+  display: none;
+}
+@media print {
+  body:has(> [data-diploma-print]) > :not([data-diploma-print]) {
+    display: none;
+  }
+  body > [data-diploma-print] {
+    display: block;
+  }
+  [data-diploma-print] > svg {
+    display: block;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-diploma-print] > svg[data-diploma-face="ijazah"] {
+    page: ijazah;
+    width: 297mm;
+    height: 210mm;
+  }
+  [data-diploma-print] > svg[data-diploma-face="transkrip"] {
+    page: transkrip;
+    width: 210mm;
+    height: 297mm;
+  }
+  [data-diploma-print] > svg:last-child {
+    break-after: auto;
+  }
+}

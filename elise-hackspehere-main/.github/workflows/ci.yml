@@ -1,0 +1,185 @@
+# The quality gate of scripts/verify.ts, split into parallel jobs. A successful run on a push to main triggers
+# deploy.yml. See docs/ci-cd.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  E2E_SHARDS: "4"
+
+jobs:
+  changes:
+    # a PR from this repo already runs on push; only fork PRs need their own run
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+    steps:
+      # credentials kept: on a push the filter fetches the base commit with git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            contracts:
+              - 'contracts/**'
+              - 'packages/hashing/**'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/setup/**'
+
+  lint:
+    # a PR from this repo already runs on push; only fork PRs need their own run
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          foundry: "true"
+      - run: pnpm lint
+      - run: forge fmt --check
+        working-directory: contracts
+
+  typecheck:
+    # a PR from this repo already runs on push; only fork PRs need their own run
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # PageProps/LayoutProps and route types live in .next/types, which a fresh checkout does not have
+      - run: node node_modules/next/dist/bin/next typegen
+        working-directory: apps/web
+      - run: pnpm typecheck
+
+  unit:
+    # a PR from this repo already runs on push; only fork PRs need their own run
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  contracts:
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node: "false"
+          soldeer: "true"
+      - run: forge test
+        working-directory: contracts
+
+  build:
+    # a PR from this repo already runs on push; only fork PRs need their own run
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/.next/cache
+          key: next-cache-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/**', 'packages/*/src/**', '!apps/web/.next/**', '!apps/web/node_modules/**') }}
+          restore-keys: next-cache-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm build:verifier
+      - run: pnpm build:web
+
+  e2e:
+    name: e2e (${{ matrix.shard }}/4)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          soldeer: "true"
+
+      - id: playwright
+        run: echo "version=$(node -p "require('./tests/e2e/node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
+      - if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @elise/e2e exec playwright-core install chromium-headless-shell
+      - name: Locate Chromium (browser tests are skipped, not failed, without one)
+        run: |
+          bin="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-headless-shell-linux64/chrome-headless-shell' | sort -V | tail -1)"
+          if [ -z "$bin" ]; then echo "::error::no Chromium headless shell under ~/.cache/ms-playwright"; exit 1; fi
+          if ldd "$bin" | grep -q 'not found'; then
+            sudo "$(command -v node)" tests/e2e/node_modules/playwright-core/cli.js install-deps chromium-headless-shell
+          fi
+          echo "CHROMIUM_PATH=$bin" >> "$GITHUB_ENV"
+
+      # the portal tests run `next build` per file unless told a build already exists; build it once per shard
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/.next/cache
+          key: next-cache-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/**', 'packages/*/src/**', '!apps/web/.next/**', '!apps/web/node_modules/**') }}
+          restore-keys: next-cache-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm build:web
+
+      - name: test:e2e shard ${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+          ELISE_E2E_PORTAL_BUILT: "1"
+        run: |
+          # round-robin over the sorted test files, so new files are picked up without editing this workflow
+          mapfile -t files < <(find tests/e2e/test -maxdepth 1 -name '*.test.ts' | sort | awk -v n="$E2E_SHARDS" -v s="$SHARD" '(NR - 1) % n == s - 1')
+          printf 'shard %s/%s:\n' "$SHARD" "$E2E_SHARDS"; printf '  %s\n' "${files[@]}"
+          node --test --test-concurrency=1 "${files[@]}"
+
+  demo-smoke:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          soldeer: "true"
+      - run: pnpm test:demo

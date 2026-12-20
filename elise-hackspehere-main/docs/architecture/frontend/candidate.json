@@ -1,0 +1,821 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Frontend ELISE: siapa melihat apa, di mana diperiksa",
+    "output": "docs/architecture/frontend/elise-frontend.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/0x1e30c3/elise-hackspehere.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d1af12beff9e48370638eb46804182dbd6e28a91"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Pengguna"
+        },
+        "frontend": {
+          "label": "Halaman / kode antarmuka"
+        },
+        "security": {
+          "label": "Izin & pemeriksaan"
+        },
+        "backend": {
+          "label": "Klien service & service backend"
+        },
+        "database": {
+          "label": "Data portal"
+        },
+        "cloud": {
+          "label": "Hosting & jaringan"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "kampus",
+      "type": "external",
+      "label": "Kampus",
+      "sublabel": "admin · dosen",
+      "pos": [
+        220,
+        40
+      ],
+      "size": [
+        200,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 23,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "pemerintah",
+      "type": "external",
+      "label": "Pemerintah",
+      "sublabel": "superadmin · PDDikti · LLDIKTI · dana",
+      "pos": [
+        450,
+        40
+      ],
+      "size": [
+        240,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 26,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "mahasiswa",
+      "type": "external",
+      "label": "Mahasiswa",
+      "sublabel": "dompet digital sendiri",
+      "pos": [
+        720,
+        40
+      ],
+      "size": [
+        200,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 208,
+          "end_line": 223
+        }
+      ]
+    },
+    {
+      "id": "publik",
+      "type": "external",
+      "label": "Publik / HR",
+      "sublabel": "tanpa login",
+      "pos": [
+        1260,
+        40
+      ],
+      "size": [
+        180,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/route.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "type": "cloud",
+      "label": "Hosting statis",
+      "sublabel": "HTML + config.json",
+      "pos": [
+        1500,
+        40
+      ],
+      "size": [
+        180,
+        56
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/config.ts",
+          "line": 93,
+          "end_line": 108
+        },
+        {
+          "path": "apps/verifier/vite.config.ts",
+          "line": 7,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "portal.db",
+      "sublabel": "akun · peran · sandi",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        110,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/db.ts",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "apps/web/lib/db.ts",
+          "line": 113,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Masuk, sesi & izin",
+      "sublabel": "/masuk · cookie HMAC 8 jam · requireUser(path) · can()",
+      "pos": [
+        260,
+        170
+      ],
+      "size": [
+        660,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/auth.ts",
+          "line": 24,
+          "end_line": 38
+        },
+        {
+          "path": "apps/web/lib/session.ts",
+          "line": 1,
+          "end_line": 40
+        },
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 229,
+          "end_line": 239
+        }
+      ]
+    },
+    {
+      "id": "pub",
+      "type": "frontend",
+      "label": "Halaman publik",
+      "sublabel": "/ · /transparansi",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/app/transparansi/page.tsx",
+          "line": 18,
+          "end_line": 22
+        },
+        {
+          "path": "apps/web/app/page.tsx",
+          "line": 66,
+          "end_line": 67
+        }
+      ]
+    },
+    {
+      "id": "rk",
+      "type": "frontend",
+      "label": "/kampus",
+      "sublabel": "nilai · pelaporan · ijazah · ktm · …",
+      "pos": [
+        220,
+        300
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 157,
+          "end_line": 179
+        }
+      ]
+    },
+    {
+      "id": "rp",
+      "type": "frontend",
+      "label": "/pemerintah",
+      "sublabel": "tata-kelola · tanya · api · ekspor · …",
+      "pos": [
+        450,
+        300
+      ],
+      "size": [
+        240,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 180,
+          "end_line": 207
+        },
+        {
+          "path": "apps/web/app/(portal)/pemerintah/tata-kelola/actions.ts",
+          "line": 18,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "rm",
+      "type": "frontend",
+      "label": "/mahasiswa",
+      "sublabel": "asisten · ktm · beasiswa · …",
+      "pos": [
+        720,
+        300
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/permissions.ts",
+          "line": 208,
+          "end_line": 223
+        },
+        {
+          "path": "apps/web/app/(portal)/mahasiswa/actions.ts",
+          "line": 67,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "wallet",
+      "type": "security",
+      "label": "Dompet di browser",
+      "sublabel": "Privy / dompet demo",
+      "tag": "kunci tidak pernah ke server",
+      "pos": [
+        990,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/components/wallet.tsx",
+          "line": 1,
+          "end_line": 45
+        },
+        {
+          "path": "apps/web/lib/wallet.ts",
+          "line": 22,
+          "end_line": 27
+        },
+        {
+          "path": "apps/web/components/demo-wallet.tsx",
+          "line": 1,
+          "end_line": 4
+        }
+      ]
+    },
+    {
+      "id": "reads",
+      "type": "frontend",
+      "label": "Baca chain",
+      "sublabel": "lib/chain.ts · tanpa kunci",
+      "pos": [
+        40,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/chain.ts",
+          "line": 1,
+          "end_line": 40
+        },
+        {
+          "path": "apps/web/lib/anchoring.ts",
+          "line": 26,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "clients",
+      "type": "backend",
+      "label": "Klien service",
+      "sublabel": "lib/services.ts · JWT HS256 · 60 s · aud per service",
+      "pos": [
+        220,
+        440
+      ],
+      "size": [
+        700,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/lib/services.ts",
+          "line": 1,
+          "end_line": 67
+        },
+        {
+          "path": "packages/service-auth/src/index.ts",
+          "line": 31,
+          "end_line": 47
+        },
+        {
+          "path": "apps/web/lib/config.ts",
+          "line": 83,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Service lembaga",
+      "sublabel": "campus-adapter · attester · bank · kip ×2 · relayer · governance · ai · verify-api · scanner",
+      "pos": [
+        220,
+        580
+      ],
+      "size": [
+        700,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/README.md",
+          "line": 1,
+          "end_line": 7
+        },
+        {
+          "path": "packages/service-auth/src/index.ts",
+          "line": 38,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "privy",
+      "type": "cloud",
+      "label": "Privy",
+      "sublabel": "login email · dompet tertanam",
+      "pos": [
+        990,
+        580
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/web/components/privy-wallet.tsx",
+          "line": 50,
+          "end_line": 70
+        },
+        {
+          "path": "apps/web/components/privy-wallet.tsx",
+          "line": 163,
+          "end_line": 178
+        }
+      ]
+    },
+    {
+      "id": "vpages",
+      "type": "frontend",
+      "label": "apps/verifier",
+      "sublabel": "/nilai · /ijazah · /ktm · /kwitansi · /dokumen",
+      "tag": "paket hanya di #fragmen URL",
+      "pos": [
+        1240,
+        170
+      ],
+      "size": [
+        460,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/App.tsx",
+          "line": 29,
+          "end_line": 66
+        },
+        {
+          "path": "apps/verifier/src/lib/route.ts",
+          "line": 63,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "type": "security",
+      "label": "Pemeriksaan di browser",
+      "sublabel": "credentials · stateproof · SHA-256 berkas",
+      "pos": [
+        1240,
+        300
+      ],
+      "size": [
+        260,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 1,
+          "end_line": 48
+        },
+        {
+          "path": "packages/stateproof/src/index.ts",
+          "line": 1,
+          "end_line": 12
+        },
+        {
+          "path": "packages/credentials/src/reads.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "type": "frontend",
+      "label": "Jelaskan hasil ini",
+      "sublabel": "explain-panel · fakta saja",
+      "pos": [
+        1540,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/verifier/src/explain-panel.tsx",
+          "line": 1,
+          "end_line": 39
+        },
+        {
+          "path": "apps/verifier/src/lib/explain-facts.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "type": "backend",
+      "label": "ai-assistant",
+      "sublabel": "/public/verification/explain",
+      "pos": [
+        1540,
+        440
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "services/ai-assistant/src/index.ts",
+          "line": 150,
+          "end_line": 187
+        }
+      ]
+    },
+    {
+      "id": "consortium",
+      "type": "cloud",
+      "label": "RPC konsorsium",
+      "sublabel": "Besu QBFT / anvil · chain 902026",
+      "pos": [
+        40,
+        710
+      ],
+      "size": [
+        1340,
+        60
+      ],
+      "sources": [
+        {
+          "path": "infra/local/src/main.ts",
+          "line": 244,
+          "end_line": 280
+        },
+        {
+          "path": "infra/besu/README.md",
+          "line": 17,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "cloud",
+      "label": "RPC chain publik",
+      "sublabel": "Base Sepolia · AnchorRegistry",
+      "pos": [
+        1400,
+        710
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/deployments/base-sepolia.json",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/verifier/src/lib/chain.ts",
+          "line": 93,
+          "end_line": 118
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Portal apps/web · Next.js · server tanpa kunci chain",
+      "wraps": [
+        "db",
+        "auth",
+        "pub",
+        "rk",
+        "rp",
+        "rm",
+        "wallet",
+        "reads",
+        "clients"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Verifier publik · browser pengunjung, tanpa server ELISE",
+      "wraps": [
+        "vpages",
+        "checks",
+        "explain"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "kampus-auth",
+      "from": "kampus",
+      "to": "auth",
+      "label": "masuk"
+    },
+    {
+      "id": "pemerintah-auth",
+      "from": "pemerintah",
+      "to": "auth",
+      "label": "masuk"
+    },
+    {
+      "id": "mahasiswa-auth",
+      "from": "mahasiswa",
+      "to": "auth",
+      "label": "masuk"
+    },
+    {
+      "id": "auth-db",
+      "from": "auth",
+      "to": "db",
+      "label": "akun · sesi"
+    },
+    {
+      "id": "auth-rk",
+      "from": "auth",
+      "to": "rk",
+      "label": "requireUser"
+    },
+    {
+      "id": "auth-rp",
+      "from": "auth",
+      "to": "rp",
+      "label": "requireUser"
+    },
+    {
+      "id": "auth-rm",
+      "from": "auth",
+      "to": "rm",
+      "label": "requireUser"
+    },
+    {
+      "id": "pub-reads",
+      "from": "pub",
+      "to": "reads",
+      "label": "/transparansi"
+    },
+    {
+      "id": "reads-consortium",
+      "from": "reads",
+      "to": "consortium",
+      "label": "baca saja"
+    },
+    {
+      "id": "rk-clients",
+      "from": "rk",
+      "to": "clients",
+      "label": "server action"
+    },
+    {
+      "id": "rp-clients",
+      "from": "rp",
+      "to": "clients",
+      "label": "server action"
+    },
+    {
+      "id": "rm-clients",
+      "from": "rm",
+      "to": "clients",
+      "label": "server action"
+    },
+    {
+      "id": "rm-wallet",
+      "from": "rm",
+      "to": "wallet",
+      "label": "EIP-712",
+      "variant": "security"
+    },
+    {
+      "id": "wallet-privy",
+      "from": "wallet",
+      "to": "privy",
+      "label": "signTypedData",
+      "variant": "dashed"
+    },
+    {
+      "id": "clients-services",
+      "from": "clients",
+      "to": "services",
+      "label": "Bearer JWT 60 s",
+      "variant": "emphasis"
+    },
+    {
+      "id": "services-consortium",
+      "from": "services",
+      "to": "consortium",
+      "label": "tulis, kunci service"
+    },
+    {
+      "id": "mahasiswa-publik",
+      "from": "mahasiswa",
+      "to": "publik",
+      "label": "bagikan tautan #paket"
+    },
+    {
+      "id": "publik-vpages",
+      "from": "publik",
+      "to": "vpages",
+      "label": "buka tautan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "host-vpages",
+      "from": "host",
+      "to": "vpages",
+      "label": "HTML + config.json"
+    },
+    {
+      "id": "vpages-checks",
+      "from": "vpages",
+      "to": "checks",
+      "label": "decode #paket",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vpages-explain",
+      "from": "vpages",
+      "to": "explain",
+      "label": "hasil cek"
+    },
+    {
+      "id": "explain-ai",
+      "from": "explain",
+      "to": "ai",
+      "label": "fakta saja, tanpa token"
+    },
+    {
+      "id": "checks-consortium",
+      "from": "checks",
+      "to": "consortium",
+      "label": "readContract · eth_getProof",
+      "variant": "security"
+    },
+    {
+      "id": "checks-public",
+      "from": "checks",
+      "to": "public",
+      "label": "blok di-anchor",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Rute portal per peran",
+      "items": [
+        "/kampus: nilai (impor CSV), pelaporan, yudisium, ijazah, ktm, dokumen, keberatan, pembayaran, beasiswa, pengguna, ekspor",
+        "/pemerintah: antrean, status, identitas, tata-kelola, prodi, tanya, pembayaran (audit), beasiswa, keamanan, api, ekspor",
+        "/mahasiswa: nilai, keberatan, ijazah, ktm, identitas, pembayaran, beasiswa, asisten",
+        "Publik tanpa login: /, /transparansi (status dan anchor dari chain), /masuk, /atur-sandi; semua peran mendarat di /beranda"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Portal tidak memegang kunci chain",
+      "items": [
+        "Setiap aksi lewat server action → klien service dengan JWT baru (60 detik, audience per service, satu secret per service)",
+        "Service memutuskan lagi dari klaim token: peran, prodi, NIM, superadmin",
+        "Chain hanya dibaca (lib/chain.ts); yang menulis adalah service dengan kuncinya sendiri"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Tanda tangan mahasiswa di browser",
+      "items": [
+        "Satu definisi EIP-712 (lib/signing.ts) untuk Privy dan dompet demo; dompet demo menyimpan kunci di localStorage saja",
+        "Refund → bank-gateway, konfirmasi dana → kip-service, NIK → identity-relayer, keberatan → campus-adapter",
+        "Server hanya meneruskan; kontrak memeriksa tanda tangan mahasiswa"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Verifier publik",
+      "items": [
+        "Paket bukti di fragmen URL (#…), tidak pernah dikirim ke server; berkas dokumen di-hash di browser",
+        "Nilai dan kwitansi dibaca dari konsorsium; ijazah dan KTM juga dibuktikan dengan eth_getProof terhadap blok yang di-anchor di Base Sepolia",
+        "Jelaskan hasil ini: hanya fakta hasil cek ke ai-assistant (tanpa token, CORS + batas laju); tanpa AI tampil templat"
+      ]
+    }
+  ]
+}

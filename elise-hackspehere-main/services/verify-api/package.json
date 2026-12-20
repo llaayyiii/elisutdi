@@ -1,0 +1,21 @@
+{
+  "name": "@elise/verify-api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@elise/stateproof": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.19",
+    "viem": "^2.57.0"
+  }
+}

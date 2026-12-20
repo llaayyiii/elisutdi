@@ -1,0 +1,168 @@
+// Portal configuration from the environment. Read lazily (at request time), never at build time.
+export type CampusService = { program: string; url: string; secret: string; campus: string; prodi: string }
+export type Service = { url: string; secret: string }
+/** One education-fund funder's own service (services/kip-service with that funder's key). */
+export type FundService = Service & { code: string; name: string; agency: string | null }
+
+export type Config = {
+  sessionSecret: string
+  dataDir: string
+  demo: boolean
+  demoPassword: string
+  cookieSecure: boolean
+  campuses: CampusService[]
+  attester: Service | null
+  /** the partner bank's own service (bank-gateway): settlements, refunds, the audit view */
+  bankGateway: Service | null
+  /** one service per funder (Puslapdik for KIP Kuliah, a province, a foundation …), each holding only its own key */
+  funds: FundService[]
+  /** the partner bank's customer-facing API (in the demo: mocks/bank), where a student pays a virtual account */
+  bankUrl: string | null
+  /** the identity operator's relayer (services/identity-relayer): NIK binding to the student's DID */
+  identity: Service | null
+  /** Kemdikti's governance service (services/governance): council proposals and the published reasons */
+  governance: Service | null
+  /** services/ai-assistant: document check, student assistant, plain-language data questions (holds no key) */
+  ai: Service | null
+  /** the web2 security-scan front door (services/scanner), which drives the ELISE scan engine */
+  scanner: Service | null
+  /** services/verify-api: employer verification API; the portal manages its keys (superadmin) */
+  verifyApi: Service | null
+  verifierUrl: string
+  /** Privy App ID (public): the student's wallet is a Privy embedded wallet; null = the demo wallet in the browser */
+  privyAppId: string | null
+  chain: { rpcUrl: string; chainId: number; deployment: string } | null
+  semesters: number[]
+  /** the public chain consortium blocks are anchored to (read-only, for /transparansi); null when not configured */
+  publicChain: PublicChainConfig | null
+}
+
+export type PublicChainConfig = { rpcUrl: string; chainId: number; deployment: string; name: string | null; explorer: string | null }
+
+function publicChainOf(env: Record<string, string | undefined>): PublicChainConfig | null {
+  const rpcUrl = env.PUBLIC_RPC_URL?.trim()
+  if (!rpcUrl) return null
+  const chainId = Number(need(env, 'PUBLIC_CHAIN_ID'))
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error('PUBLIC_CHAIN_ID tidak valid')
+  return {
+    rpcUrl,
+    chainId,
+    deployment: need(env, 'PUBLIC_DEPLOYMENT'),
+    name: env.PUBLIC_NETWORK_NAME?.trim() || null,
+    explorer: env.PUBLIC_EXPLORER_URL?.trim() ? trimSlash(env.PUBLIC_EXPLORER_URL.trim()) : null,
+  }
+}
+
+const trimSlash = (u: string) => u.replace(/\/+$/, '')
+
+function need(env: Record<string, string | undefined>, key: string) {
+  const v = env[key]?.trim()
+  if (!v) throw new Error(`${key} belum di-set`)
+  return v
+}
+
+function secretOf(value: string, key: string) {
+  if (value.length < 32) throw new Error(`${key} minimal 32 karakter`)
+  return value
+}
+
+/** Display names when none are configured: "KSA/S1-INFORMATIKA" → campus "KSA", prodi "S1 INFORMATIKA". */
+const namesOf = (program: string) => {
+  const [campus = program, prodi = program] = program.split('/')
+  return { campus, prodi: prodi.replaceAll('-', ' ') }
+}
+
+/** A Privy App ID is public (it ships to the browser), but a malformed one would only fail later inside the modal. */
+function privyAppIdOf(raw: string | undefined) {
+  const v = raw?.trim()
+  if (!v) return null
+  if (!/^[a-z0-9]{8,64}$/i.test(v)) throw new Error('PRIVY_APP_ID tidak valid (huruf dan angka dari dasbor Privy)')
+  return v
+}
+
+function parseFunds(raw: string | undefined): FundService[] {
+  if (!raw?.trim()) return []
+  let parsed: Record<string, { url?: string; secret?: string; name?: string; agency?: string }>
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new Error('FUND_SERVICES harus JSON {"<kode pemberi dana>": {"url": …, "secret": …, "name": …}}')
+  }
+  return Object.entries(parsed).map(([code, f]) => {
+    if (!f?.url || !f.secret) throw new Error(`FUND_SERVICES ${code}: url dan secret wajib`)
+    return {
+      code,
+      url: trimSlash(f.url),
+      secret: secretOf(f.secret, `FUND_SERVICES ${code}.secret`),
+      name: f.name ?? code,
+      agency: f.agency ?? null,
+    }
+  })
+}
+
+export function parseConfig(env: Record<string, string | undefined>): Config {
+  let campuses: CampusService[] = []
+  const raw = env.CAMPUS_SERVICES?.trim()
+  if (raw) {
+    let parsed: Record<string, { url?: string; secret?: string; campus?: string; prodi?: string }>
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      throw new Error('CAMPUS_SERVICES harus JSON {"<kode prodi>": {"url": …, "secret": …}}')
+    }
+    campuses = Object.entries(parsed).map(([program, c]) => {
+      if (!c?.url || !c.secret) throw new Error(`CAMPUS_SERVICES ${program}: url dan secret wajib`)
+      const names = namesOf(program)
+      return {
+        program,
+        url: trimSlash(c.url),
+        secret: secretOf(c.secret, `CAMPUS_SERVICES ${program}.secret`),
+        campus: c.campus ?? names.campus,
+        prodi: c.prodi ?? names.prodi,
+      }
+    })
+  }
+  const attesterUrl = env.ATTESTER_URL?.trim()
+  const service = (urlKey: string, secretKey: string): Service | null => {
+    const url = env[urlKey]?.trim()
+    return url ? { url: trimSlash(url), secret: secretOf(need(env, secretKey), secretKey) } : null
+  }
+  const bankUrl = env.BANK_URL?.trim()
+  const rpcUrl = env.CONSORTIUM_RPC_URL?.trim()
+  const semesters = (env.ELISE_SEMESTERS?.trim() || '20242,20251')
+    .split(',')
+    .map(s => Number(s.trim()))
+    .filter(n => Number.isInteger(n) && n > 0)
+    .sort((a, b) => a - b)
+  return {
+    sessionSecret: secretOf(need(env, 'ELISE_SESSION_SECRET'), 'ELISE_SESSION_SECRET'),
+    dataDir: env.ELISE_DATA_DIR?.trim() || '.data',
+    demo: env.ELISE_DEMO === '1',
+    demoPassword: env.ELISE_DEMO_PASSWORD?.trim() || 'elise2026',
+    cookieSecure: env.ELISE_COOKIE_SECURE ? env.ELISE_COOKIE_SECURE === '1' : env.NODE_ENV === 'production',
+    campuses,
+    attester: attesterUrl ? { url: trimSlash(attesterUrl), secret: secretOf(need(env, 'ATTESTER_SECRET'), 'ATTESTER_SECRET') } : null,
+    bankGateway: service('BANK_GATEWAY_URL', 'BANK_GATEWAY_SECRET'),
+    funds: parseFunds(env.FUND_SERVICES),
+    bankUrl: bankUrl ? trimSlash(bankUrl) : null,
+    identity: service('IDENTITY_RELAYER_URL', 'IDENTITY_RELAYER_SECRET'),
+    governance: service('GOVERNANCE_URL', 'GOVERNANCE_SECRET'),
+    ai: service('AI_ASSISTANT_URL', 'AI_ASSISTANT_SECRET'),
+    scanner: service('SCANNER_URL', 'SCANNER_SECRET'),
+    verifyApi: service('VERIFY_API_URL', 'VERIFY_API_SECRET'),
+    verifierUrl: `${trimSlash(env.VERIFIER_URL?.trim() || 'http://127.0.0.1:5173')}/`,
+    privyAppId: privyAppIdOf(env.PRIVY_APP_ID),
+    chain: rpcUrl ? { rpcUrl, chainId: Number(need(env, 'CONSORTIUM_CHAIN_ID')), deployment: need(env, 'CONSORTIUM_DEPLOYMENT') } : null,
+    semesters,
+    publicChain: publicChainOf(env),
+  }
+}
+
+let cached: Config | undefined
+export const config = () => (cached ??= parseConfig(process.env))
+
+export const campusOf = (program: string | null | undefined) => config().campuses.find(c => c.program === program) ?? null
+export const programName = (program: string) => {
+  const c = campusOf(program)
+  return c ? `${c.campus} · ${c.prodi}` : program
+}

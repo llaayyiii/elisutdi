@@ -1,0 +1,36 @@
+{
+  "name": "@elise/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "node --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "@elise/ai-assistant": "workspace:*",
+    "@elise/anchoring-job": "workspace:*",
+    "@elise/bank-gateway": "workspace:*",
+    "@elise/campus-adapter": "workspace:*",
+    "@elise/chain": "workspace:*",
+    "@elise/credentials": "workspace:*",
+    "@elise/governance": "workspace:*",
+    "@elise/hashing": "workspace:*",
+    "@elise/identity-relayer": "workspace:*",
+    "@elise/kip-service": "workspace:*",
+    "@elise/local": "workspace:*",
+    "@elise/mock-bank": "workspace:*",
+    "@elise/mock-dukcapil": "workspace:*",
+    "@elise/mock-neo-feeder": "workspace:*",
+    "@elise/mock-siakad": "workspace:*",
+    "@elise/pddikti-attester": "workspace:*",
+    "@elise/scanner": "workspace:*",
+    "@elise/service-auth": "workspace:*",
+    "@elise/stateproof": "workspace:*",
+    "@elise/verify-api": "workspace:*",
+    "@elise/verifier": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.58.0"
+  }
+}

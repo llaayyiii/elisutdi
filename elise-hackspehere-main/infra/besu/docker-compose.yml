@@ -1,0 +1,80 @@
+# ELISE consortium: four Hyperledger Besu QBFT validators (Kemdikti, LLDIKTI, a PTN rep, a PTS rep).
+# Start it with `pnpm besu:up` (writes network/ first and sets BESU_BOOTNODE); see README.md.
+# Only the Kemdikti node (and LLDIKTI as failover) publish JSON-RPC, on 127.0.0.1 only.
+
+x-besu: &besu
+  image: hyperledger/besu:26.11.1
+  restart: on-failure
+  environment:
+    # cap each JVM: four nodes have to fit in a laptop's Docker VM
+    BESU_OPTS: ${BESU_HEAP:--Xmx512m}
+  mem_limit: ${BESU_MEM_LIMIT:-1g}
+  cpus: ${BESU_CPUS:-1.0}
+  healthcheck:
+    test:
+      ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8545 && printf 'GET /liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+    interval: 5s
+    timeout: 3s
+    retries: 12
+    start_period: 20s
+
+services:
+  kemdikti:
+    <<: *besu
+    container_name: ${COMPOSE_PROJECT_NAME:-elise-besu}-kemdikti
+    command: ["--config-file=/config/besu.toml", "--node-private-key-file=/network/kemdikti/key", "--p2p-host=${BESU_SUBNET:-10.247.26}.11"]
+    volumes: ["./config:/config:ro", "./network:/network:ro", "kemdikti:/data"]
+    ports: ["127.0.0.1:${BESU_RPC_PORT:-4730}:8545"]
+    networks: { consortium: { ipv4_address: "${BESU_SUBNET:-10.247.26}.11" } }
+
+  lldikti:
+    <<: *besu
+    container_name: ${COMPOSE_PROJECT_NAME:-elise-besu}-lldikti
+    command:
+      [
+        "--config-file=/config/besu.toml",
+        "--node-private-key-file=/network/lldikti/key",
+        "--p2p-host=${BESU_SUBNET:-10.247.26}.12",
+        "--bootnodes=${BESU_BOOTNODE:?run pnpm besu:up}",
+      ]
+    volumes: ["./config:/config:ro", "./network:/network:ro", "lldikti:/data"]
+    ports: ["127.0.0.1:${BESU_RPC_PORT_2:-4731}:8545"]
+    networks: { consortium: { ipv4_address: "${BESU_SUBNET:-10.247.26}.12" } }
+
+  ptn:
+    <<: *besu
+    container_name: ${COMPOSE_PROJECT_NAME:-elise-besu}-ptn
+    command:
+      [
+        "--config-file=/config/besu.toml",
+        "--node-private-key-file=/network/ptn/key",
+        "--p2p-host=${BESU_SUBNET:-10.247.26}.13",
+        "--bootnodes=${BESU_BOOTNODE:?run pnpm besu:up}",
+      ]
+    volumes: ["./config:/config:ro", "./network:/network:ro", "ptn:/data"]
+    networks: { consortium: { ipv4_address: "${BESU_SUBNET:-10.247.26}.13" } }
+
+  pts:
+    <<: *besu
+    container_name: ${COMPOSE_PROJECT_NAME:-elise-besu}-pts
+    command:
+      [
+        "--config-file=/config/besu.toml",
+        "--node-private-key-file=/network/pts/key",
+        "--p2p-host=${BESU_SUBNET:-10.247.26}.14",
+        "--bootnodes=${BESU_BOOTNODE:?run pnpm besu:up}",
+      ]
+    volumes: ["./config:/config:ro", "./network:/network:ro", "pts:/data"]
+    networks: { consortium: { ipv4_address: "${BESU_SUBNET:-10.247.26}.14" } }
+
+volumes:
+  kemdikti:
+  lldikti:
+  ptn:
+  pts:
+
+networks:
+  consortium:
+    ipam:
+      config:
+        - subnet: ${BESU_SUBNET:-10.247.26}.0/24
