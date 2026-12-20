@@ -1,4 +1,8 @@
 // Portal configuration from the environment. Read lazily (at request time), never at build time.
+import { randomBytes } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 export type CampusService = { program: string; url: string; secret: string; campus: string; prodi: string }
 export type Service = { url: string; secret: string }
 /** One education-fund funder's own service (services/kip-service with that funder's key). */
@@ -64,6 +68,23 @@ function need(env: Record<string, string | undefined>, key: string) {
 function secretOf(value: string, key: string) {
   if (value.length < 32) throw new Error(`${key} minimal 32 karakter`)
   return value
+}
+
+const VERCEL_FALLBACK_KEY = '__eliseVercelSessionSecret'
+function sessionSecretOf(env: Record<string, string | undefined>) {
+  const configured = env.ELISE_SESSION_SECRET?.trim()
+  if (configured) return secretOf(configured, 'ELISE_SESSION_SECRET')
+  if (env.VERCEL === '1') {
+    const store = globalThis as Record<string, unknown>
+    if (typeof store[VERCEL_FALLBACK_KEY] !== 'string') {
+      store[VERCEL_FALLBACK_KEY] = randomBytes(32).toString('hex')
+      console.warn(
+        '[elise] ELISE_SESSION_SECRET is not set on Vercel; using an ephemeral per-instance secret. Set ELISE_SESSION_SECRET (>= 32 chars) in Vercel Environment Variables for persistent sessions.',
+      )
+    }
+    return store[VERCEL_FALLBACK_KEY] as string
+  }
+  return secretOf(need(env, 'ELISE_SESSION_SECRET'), 'ELISE_SESSION_SECRET')
 }
 
 /** Display names when none are configured: "KSA/S1-INFORMATIKA" → campus "KSA", prodi "S1 INFORMATIKA". */
@@ -134,9 +155,10 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     .map(s => Number(s.trim()))
     .filter(n => Number.isInteger(n) && n > 0)
     .sort((a, b) => a - b)
+  const onVercel = env.VERCEL === '1'
   return {
-    sessionSecret: secretOf(need(env, 'ELISE_SESSION_SECRET'), 'ELISE_SESSION_SECRET'),
-    dataDir: env.ELISE_DATA_DIR?.trim() || '.data',
+    sessionSecret: sessionSecretOf(env),
+    dataDir: env.ELISE_DATA_DIR?.trim() || (onVercel ? join(tmpdir(), 'elise-data') : '.data'),
     demo: env.ELISE_DEMO === '1',
     demoPassword: env.ELISE_DEMO_PASSWORD?.trim() || 'elise2026',
     cookieSecure: env.ELISE_COOKIE_SECURE ? env.ELISE_COOKIE_SECURE === '1' : env.NODE_ENV === 'production',
@@ -150,7 +172,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     ai: service('AI_ASSISTANT_URL', 'AI_ASSISTANT_SECRET'),
     scanner: service('SCANNER_URL', 'SCANNER_SECRET'),
     verifyApi: service('VERIFY_API_URL', 'VERIFY_API_SECRET'),
-    verifierUrl: `${trimSlash(env.VERIFIER_URL?.trim() || 'http://127.0.0.1:5173')}/`,
+    verifierUrl: `${trimSlash(env.VERIFIER_URL?.trim() || (onVercel ? 'https://verify.utdi.me' : 'http://127.0.0.1:5173'))}/`,
     privyAppId: privyAppIdOf(env.PRIVY_APP_ID),
     chain: rpcUrl ? { rpcUrl, chainId: Number(need(env, 'CONSORTIUM_CHAIN_ID')), deployment: need(env, 'CONSORTIUM_DEPLOYMENT') } : null,
     semesters,
