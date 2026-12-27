@@ -1,5 +1,6 @@
 import { EyeIcon } from 'lucide-react'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { Card, Empty, Hash, Notice, PageHeader, TechDetails } from '@/components/elise'
 import { HolderProofCard } from '@/components/holder-proof'
@@ -9,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { requireUser } from '@/lib/auth'
 import { holderTargets } from '@/lib/chain'
 import { config } from '@/lib/config'
+import { demoSimActive } from '@/lib/demo-mode'
 import { getI18n, getT } from '@/lib/i18n'
 import { campusApi } from '@/lib/services'
 import { DiplomaShare } from './share'
@@ -26,6 +28,13 @@ export default async function StudentDiplomaPage() {
   const revoked = list.ok ? list.data.filter(d => d.revoked) : []
   const detail = active ? await api.diploma(active.tokenId) : null
   const target = holderTargets()
+  let demoOrigin: string | undefined
+  if (demoSimActive()) {
+    const h = await headers()
+    const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'elisutdi.vercel.app'
+    const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https')
+    demoOrigin = `${proto}://${host}`
+  }
 
   return (
     <>
@@ -74,7 +83,7 @@ export default async function StudentDiplomaPage() {
             </dl>
           </section>
           <Card title={t('mahasiswa.diploma.shareTitle')}>
-            <DiplomaShare pkg={detail.data.package} verifierUrl={config().verifierUrl} />
+            <DiplomaShare pkg={detail.data.package} verifierUrl={config().verifierUrl} demoOrigin={demoOrigin} />
             <TechDetails
               className="mt-6"
               rows={[

@@ -18,6 +18,7 @@ import {
   KSA,
   KSB,
 } from '../lib/demo-mode.ts'
+import { demoVerifyLink, lookupDemoCard, lookupDemoDiploma, parseCardFieldsParam, parseCoursesParam } from '../lib/demo-verify.ts'
 import type { PortalUser } from '../lib/permissions.ts'
 
 const adminKsa: PortalUser = {
@@ -77,4 +78,16 @@ test('demo fallback dataset covers campus, student, and government modules consi
   const gov = demoGovernanceView()
   assert.equal(gov.ok, true)
   if (gov.ok) assert.ok(gov.report.proposals.length >= 2)
+})
+
+test('demo QR verification links stay short, filter allowed fields, and resolve demo credentials', () => {
+  const link = demoVerifyLink('https://elisutdi.vercel.app/', 'ijazah', 1, { courses: ['IF4101', 'IF3204'] })
+  assert.equal(link, 'https://elisutdi.vercel.app/verifikasi/demo/ijazah/1?c=IF4101%2CIF3204')
+  assert.ok(link.length < 100)
+  assert.deepEqual(parseCoursesParam('IF4101,FAKE99', ['IF4101', 'IF3204']), ['IF4101'])
+  assert.deepEqual(parseCardFieldsParam('nama,nim,bogus'), ['nama', 'nim'])
+  assert.equal(lookupDemoDiploma(1)?.nim, '2305110002')
+  assert.equal(lookupDemoDiploma(99), null)
+  assert.equal(lookupDemoCard(1)?.nim, '2305110003')
+  assert.equal(lookupDemoCard(3)?.state, 'DICABUT')
 })

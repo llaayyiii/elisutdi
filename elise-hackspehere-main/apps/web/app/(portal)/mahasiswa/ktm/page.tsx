@@ -1,5 +1,6 @@
 import { EyeIcon } from 'lucide-react'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { Banner, Card, Empty, Hash, Notice, PageHeader, TechDetails } from '@/components/elise'
 import { HolderProofCard } from '@/components/holder-proof'
@@ -11,6 +12,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { requireUser } from '@/lib/auth'
 import { holderTargets } from '@/lib/chain'
 import { campusOf, config, programName } from '@/lib/config'
+import { demoSimActive } from '@/lib/demo-mode'
 import { type Format, getI18n, getT, rich, type T } from '@/lib/i18n'
 import { type Photo, photosApi } from '@/lib/photos'
 import { campusApi } from '@/lib/services'
@@ -83,6 +85,13 @@ export default async function StudentCardPage() {
   const older = cards.filter(c => c !== current)
   const campus = campusOf(user.program)?.campus ?? user.program ?? 'Kampus'
   const target = holderTargets()
+  let demoOrigin: string | undefined
+  if (demoSimActive()) {
+    const h = await headers()
+    const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'elisutdi.vercel.app'
+    const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https')
+    demoOrigin = `${proto}://${host}`
+  }
 
   return (
     <>
@@ -129,7 +138,7 @@ export default async function StudentCardPage() {
               semester: f.semester(detail.data.semester),
             })}
           >
-            <KtmShare detail={detail.data} campus={campus} verifierUrl={config().verifierUrl} />
+            <KtmShare detail={detail.data} campus={campus} verifierUrl={config().verifierUrl} demoOrigin={demoOrigin} />
             <TechDetails
               className="mt-6"
               rows={[

@@ -10,6 +10,7 @@ import { MonoLabel } from '@/components/elise'
 import { CARD_H, CARD_W, KtmBack, type KtmFaceData, KtmFront, qrMatrix } from '@/components/ktm-card'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
+import { demoVerifyLink } from '@/lib/demo-verify'
 import { useI18n } from '@/lib/i18n/client'
 import { ktmLink } from '@/lib/links'
 import { imagesPdf } from '@/lib/pdf'
@@ -51,8 +52,18 @@ async function faceCanvas(svg: SVGSVGElement): Promise<HTMLCanvasElement> {
 const toBlob = (c: HTMLCanvasElement, type: string, quality?: number) =>
   new Promise<Blob>((resolve, reject) => c.toBlob(b => (b ? resolve(b) : reject(new Error('image could not be made'))), type, quality))
 
-export function KtmShare({ detail, campus, verifierUrl }: { detail: CardDetail; campus: string; verifierUrl: string }) {
-  const { t } = useI18n()
+export function KtmShare({
+  detail,
+  campus,
+  verifierUrl,
+  demoOrigin,
+}: {
+  detail: CardDetail
+  campus: string
+  verifierUrl: string
+  demoOrigin?: string
+}) {
+  const { t, locale } = useI18n()
   const [reveal, setReveal] = useState<CardField[]>([...DEFAULT_REVEALED])
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +76,11 @@ export function KtmShare({ detail, campus, verifierUrl }: { detail: CardDetail; 
     () => Object.fromEntries(pkg.disclosures.map(d => [d.field, d.value])) as Record<CardField, string>,
     [pkg.disclosures],
   )
-  const link = useMemo(() => ktmLink(verifierUrl, shareCard(pkg, reveal)), [pkg, reveal, verifierUrl])
+  const link = useMemo(
+    () =>
+      demoOrigin ? demoVerifyLink(demoOrigin, 'ktm', detail.cardId, { fields: reveal }) : ktmLink(verifierUrl, shareCard(pkg, reveal)),
+    [pkg, reveal, verifierUrl, demoOrigin, detail.cardId],
+  )
   const qr = useMemo(() => qrMatrix(link), [link])
   const data: KtmFaceData = {
     cardId: detail.cardId,
@@ -183,7 +198,11 @@ export function KtmShare({ detail, campus, verifierUrl }: { detail: CardDetail; 
             </a>
           </div>
           <p className="text-xs text-muted-foreground">
-            {qr ? t('mahasiswa.card.qrSame', { length: link.length }) : t('mahasiswa.card.qrTooLong')} {t('mahasiswa.card.fragment')}
+            {demoOrigin
+              ? locale === 'id'
+                ? 'Mode simulasi demo: QR pendek ini langsung bisa dipindai kamera HP dan membuka pratinjau simulasi di portal ini.'
+                : 'Demo simulation mode: this short QR scans cleanly on any phone camera and opens the simulated preview page on this portal.'
+              : `${qr ? t('mahasiswa.card.qrSame', { length: link.length }) : t('mahasiswa.card.qrTooLong')} ${t('mahasiswa.card.fragment')}`}
           </p>
         </div>
 

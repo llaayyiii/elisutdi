@@ -4,7 +4,7 @@ import type { DiplomaPackage } from '@elise/credentials'
 import { I18nScope } from '@/lib/i18n/scope'
 import { DiplomaShareBox } from './share-box'
 
-export function DiplomaShare(props: { pkg: DiplomaPackage; verifierUrl: string }) {
+export function DiplomaShare(props: { pkg: DiplomaPackage; verifierUrl: string; demoOrigin?: string }) {
   return (
     <I18nScope areas={['mahasiswa']}>
       <DiplomaShareBox {...props} />

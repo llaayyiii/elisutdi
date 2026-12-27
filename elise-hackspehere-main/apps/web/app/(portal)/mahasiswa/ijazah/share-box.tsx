@@ -8,6 +8,7 @@ import { DiplomaPrint } from '@/components/diploma-print'
 import { MonoLabel } from '@/components/elise'
 import { buttonVariants } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
+import { demoVerifyLink } from '@/lib/demo-verify'
 import { useI18n } from '@/lib/i18n/client'
 import { diplomaLink } from '@/lib/links'
 import { cn } from '@/lib/utils'
@@ -18,24 +19,35 @@ const QR_CAPACITY = 2953
 type Qr = { link: string; src: string } | { link: string; error: string }
 
 /** Choose which courses to reveal; the link and QR carry only those, everything else stays a salted digest. */
-export function DiplomaShareBox({ pkg, verifierUrl }: { pkg: DiplomaPackage; verifierUrl: string }) {
-  const { t, f } = useI18n()
+export function DiplomaShareBox({ pkg, verifierUrl, demoOrigin }: { pkg: DiplomaPackage; verifierUrl: string; demoOrigin?: string }) {
+  const { t, f, locale } = useI18n()
   const [keep, setKeep] = useState<number[]>([])
   const [qr, setQr] = useState<Qr | null>(null)
-  const link = useMemo(() => diplomaLink(verifierUrl, selectDisclosures(pkg, keep)), [pkg, keep, verifierUrl])
+  const link = useMemo(() => {
+    if (demoOrigin) {
+      const courses = keep.map(i => pkg.disclosures[i]?.record.courseCode).filter((c): c is string => !!c)
+      return demoVerifyLink(demoOrigin, 'ijazah', pkg.tokenId, { courses })
+    }
+    return diplomaLink(verifierUrl, selectDisclosures(pkg, keep))
+  }, [pkg, keep, verifierUrl, demoOrigin])
   const fits = link.length <= QR_CAPACITY
 
   useEffect(() => {
     if (!fits) return
     let live = true
-    QRCode.toDataURL(link, { errorCorrectionLevel: 'L', margin: 1, width: 320 }).then(
+    QRCode.toDataURL(link, {
+      errorCorrectionLevel: demoOrigin ? 'M' : 'L',
+      margin: demoOrigin ? 4 : 1,
+      width: 384,
+      color: { dark: '#000000', light: '#ffffff' },
+    }).then(
       src => live && setQr({ link, src }),
       (e: unknown) => live && setQr({ link, error: t('mahasiswa.share.qrFailed', { message: (e as Error).message }) }),
     )
     return () => {
       live = false
     }
-  }, [link, fits, t])
+  }, [link, fits, t, demoOrigin])
 
   const current = qr?.link === link ? qr : null
   const tooLong = t('mahasiswa.share.tooLong', { length: link.length, capacity: QR_CAPACITY })
@@ -127,7 +139,13 @@ export function DiplomaShareBox({ pkg, verifierUrl }: { pkg: DiplomaPackage; ver
             {t('mahasiswa.share.openVerify')} <ExternalLinkIcon />
           </a>
         </div>
-        <p className="text-xs text-muted-foreground">{t('mahasiswa.share.fragment')}</p>
+        <p className="text-xs text-muted-foreground">
+          {demoOrigin
+            ? locale === 'id'
+              ? 'Mode simulasi demo: QR pendek ini langsung bisa dipindai kamera HP dan membuka halaman pratinjau simulasi di portal ini.'
+              : 'Demo simulation mode: this short QR scans cleanly on any phone camera and opens the simulated preview page on this portal.'
+            : t('mahasiswa.share.fragment')}
+        </p>
       </div>
 
       <div className="grid gap-3 border-t pt-6 lg:col-span-2">
