@@ -1,8 +1,10 @@
 // Grade import from a CSV file, through the program's campus-adapter: the file is checked there against SIAKAD and
 // shown row by row before anything is written; on confirmation the same file (same SHA-256) is checked again and
 // written to SIAKAD in one go. The portal keeps nothing of it.
+import { demoCampusSim, readOnlyDemoError } from './demo-mode.ts'
 import { json, target } from './documents.ts'
 import type { PortalUser } from './permissions.ts'
+import type { Result } from './services.ts'
 
 export const MAX_CSV_BYTES = 256 * 1024
 export const MAX_CSV_ROWS = 1000
@@ -77,11 +79,19 @@ export function csvText(bytes: Uint8Array): string {
 
 export function gradeImportApi(user: PortalUser) {
   const t = target(user)
+  const sim = !t && demoCampusSim(user.program)
   const post = <T>(path: string, body: unknown) =>
-    json<T>(t, user, path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    sim
+      ? Promise.resolve(readOnlyDemoError<T>())
+      : json<T>(t, user, path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   return {
     preview: (csv: string) => post<ImportPreview>('/grades/import/preview', { csv }),
     commit: (csv: string, digest: string) => post<ImportResult>('/grades/import', { csv, digest }),
-    history: () => json<ImportLog[]>(t, user, '/grades/imports'),
+    history: () =>
+      t
+        ? json<ImportLog[]>(t, user, '/grades/imports')
+        : sim
+          ? Promise.resolve<Result<ImportLog[]>>({ ok: true, data: [] })
+          : json<ImportLog[]>(t, user, '/grades/imports'),
   }
 }
