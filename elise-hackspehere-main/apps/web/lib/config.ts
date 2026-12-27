@@ -159,7 +159,9 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
   return {
     sessionSecret: sessionSecretOf(env),
     dataDir: env.ELISE_DATA_DIR?.trim() || (onVercel ? join(tmpdir(), 'elise-data') : '.data'),
-    demo: env.ELISE_DEMO === '1',
+    // Default to demo mode on Vercel when ELISE_DEMO is unset so demo accounts are seeded and shown on /masuk.
+    // Set ELISE_DEMO=0 explicitly in Vercel Environment Variables to disable it.
+    demo: env.ELISE_DEMO ? env.ELISE_DEMO === '1' : onVercel,
     demoPassword: env.ELISE_DEMO_PASSWORD?.trim() || 'elise2026',
     cookieSecure: env.ELISE_COOKIE_SECURE ? env.ELISE_COOKIE_SECURE === '1' : env.NODE_ENV === 'production',
     campuses,

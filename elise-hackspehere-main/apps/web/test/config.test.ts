@@ -161,3 +161,10 @@ test('config: the public chain for /transparansi (optional)', () => {
     /PUBLIC_DEPLOYMENT/,
   )
 })
+
+test('config: Vercel defaults demo mode on unless ELISE_DEMO=0 is set', () => {
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1' }).demo, true)
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', ELISE_DEMO: '0' }).demo, false)
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', ELISE_DEMO: '1' }).demo, true)
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S }).demo, false)
+})
