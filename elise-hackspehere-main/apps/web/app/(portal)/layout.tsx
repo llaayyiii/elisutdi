@@ -9,7 +9,8 @@ import { Separator } from '@/components/ui/separator'
 import { SIDEBAR_COOKIE, SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { requireUser } from '@/lib/auth'
 import { campusOf, config } from '@/lib/config'
-import { getT, type T } from '@/lib/i18n'
+import { demoCampusInfo, demoSimActive } from '@/lib/demo-mode'
+import { getI18n, type T } from '@/lib/i18n'
 import { AGENCY_LABEL, CRUMB_KEYS, isSuperadmin, navGroupsFor, type PortalUser, personaOf } from '@/lib/permissions'
 import { logout, switchPersona } from './actions'
 
@@ -17,12 +18,16 @@ function orgOf(user: PortalUser, t: T) {
   if (user.role === 'pemerintah')
     return { name: user.agency ? AGENCY_LABEL[user.agency] : t('shell.org.government'), detail: t('shell.org.government') }
   const c = campusOf(user.program)
-  return { name: c ? c.campus : (user.program ?? t('shell.org.campus')), detail: c ? c.prodi : t('shell.org.unconfigured') }
+  if (c) return { name: c.campus, detail: c.prodi }
+  const sim = demoSimActive() ? demoCampusInfo(user.program) : null
+  if (sim) return { name: sim.campus, detail: sim.prodi }
+  return { name: user.program ?? t('shell.org.campus'), detail: t('shell.org.unconfigured') }
 }
 
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const user = await requireUser()
-  const t = await getT()
+  const { t, locale } = await getI18n()
+  const simMode = demoSimActive()
   const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== 'false'
   const org = orgOf(user, t)
   const role =
@@ -75,7 +80,25 @@ export default async function PortalLayout({ children }: { children: ReactNode }
             <ThemeToggle label={t('shell.theme.toggle')} />
           </div>
         </header>
-        <main className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-6 px-4 py-8 md:px-8">{children}</main>
+        <main className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-6 px-4 py-8 md:px-8">
+          {simMode && (
+            <div
+              role="status"
+              data-demo-sim-banner
+              className="rounded-lg border border-warn/40 bg-warn/10 px-4 py-2.5 text-sm text-foreground"
+            >
+              <strong className="font-medium">
+                {locale === 'id' ? 'Mode Simulasi Demo (Baca-Saja)' : 'Demo Simulation Mode (Read-Only)'}
+              </strong>
+              <span className="text-muted-foreground">
+                {locale === 'id'
+                  ? ' — Backend service & node blockchain belum terhubung di deployment ini, sehingga halaman menampilkan data simulasi ELISE.'
+                  : ' — Backend services and blockchain nodes are not connected in this deployment, so screens display simulated ELISE demo data.'}
+              </span>
+            </div>
+          )}
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   )

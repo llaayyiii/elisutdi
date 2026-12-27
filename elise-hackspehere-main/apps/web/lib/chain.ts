@@ -12,6 +12,7 @@ import {
   STATUS,
 } from '@elise/chain'
 import { config } from './config.ts'
+import { demoChainSim, demoObjectionCounts, demoStatusGrid, KSA, KSB } from './demo-mode.ts'
 import type { Status } from './services.ts'
 
 export type ProgramSemester = {
@@ -42,7 +43,7 @@ function chain() {
   return cached
 }
 
-export const chainConfigured = () => config().chain !== null
+export const chainConfigured = () => config().chain !== null || demoChainSim()
 
 /** The consortium connection and deployment (read-only), or null without chain config. */
 export function consortium(): { conn: Connection; dep: ConsortiumDeployment } | null {
@@ -73,12 +74,16 @@ export function holderTargets(): { chainId: number; sbt: `0x${string}`; cards: `
 
 /** Programs registered in the deployment, or an empty list without chain config. */
 export function registeredPrograms(): string[] {
-  return chain()?.dep.programCodes ?? []
+  const ch = chain()
+  return ch ? ch.dep.programCodes : demoChainSim() ? [KSA, KSB] : []
 }
 
 export async function programSemester(program: string, semester: number): Promise<ProgramSemester> {
   const ch = chain()
-  if (!ch) throw new Error('Jaringan ELISE belum dikonfigurasi (CONSORTIUM_RPC_URL)')
+  if (!ch) {
+    if (demoChainSim()) return demoStatusGrid([program], [semester])[0] as ProgramSemester
+    throw new Error('Jaringan ELISE belum dikonfigurasi (CONSORTIUM_RPC_URL)')
+  }
   const anchor = { address: ch.dep.anchor, abi: academicAnchorAbi } as const
   const programId = programIdOf(program)
   const args = [programId, semester] as const
@@ -131,7 +136,10 @@ export type ObjectionCounts = { program: string; total: number; open: number; ov
  */
 export async function objectionCounts(programs: string[]): Promise<ObjectionCounts[]> {
   const ch = chain()
-  if (!ch) throw new Error('Jaringan ELISE belum dikonfigurasi (CONSORTIUM_RPC_URL)')
+  if (!ch) {
+    if (demoChainSim()) return demoObjectionCounts(programs)
+    throw new Error('Jaringan ELISE belum dikonfigurasi (CONSORTIUM_RPC_URL)')
+  }
   const reg = { address: ch.dep.objections, abi: objectionRegistryAbi } as const
   const now = Math.floor(Date.now() / 1000)
   return Promise.all(

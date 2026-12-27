@@ -11,6 +11,38 @@ import {
   type TokenSubject,
 } from '@elise/service-auth'
 import { campusOf, config, type FundService } from './config.ts'
+import {
+  DEMO_FUNDERS,
+  demoAttestations,
+  demoAttesterSim,
+  demoAudit,
+  demoBankSim,
+  demoBatchDetail,
+  demoBatches,
+  demoCampusSim,
+  demoCampusStatus,
+  demoCardDetail,
+  demoCards,
+  demoDiplomaDetail,
+  demoDiplomas,
+  demoDisbursements,
+  demoFees,
+  demoFunds,
+  demoFundsSim,
+  demoGatewaySim,
+  demoGrades,
+  demoLedger,
+  demoPendingChanges,
+  demoQueue,
+  demoReceipt,
+  demoRefunds,
+  demoReports,
+  demoSettlements,
+  demoSiakadStudents,
+  demoStatement,
+  demoStudentRecord,
+  readOnlyDemoError,
+} from './demo-mode.ts'
 import { isSuperadmin, type PortalUser } from './permissions.ts'
 
 // loaded on first use, so node tests of the pure helpers here never pull in next/headers
@@ -219,27 +251,41 @@ const q = encodeURIComponent
 /** campus-adapter of the user's own program (staff or student). */
 export function campusApi(user: PortalUser) {
   const t = campusTarget(user)
-  const get = <T>(path: string) => (t ? call<T>(t, user, 'GET', path) : noCampus())
-  const post = <T>(path: string, body: unknown = {}) => (t ? call<T>(t, user, 'POST', path, body) : noCampus())
+  const sim = !t && demoCampusSim(user.program)
+  const program = user.program ?? ''
+  const get = <T>(path: string, fallback?: () => Result<T>) =>
+    t ? call<T>(t, user, 'GET', path) : sim && fallback ? Promise.resolve(fallback()) : noCampus()
+  const post = <T>(path: string, body: unknown = {}) =>
+    t ? call<T>(t, user, 'POST', path, body) : sim ? Promise.resolve(readOnlyDemoError<T>()) : noCampus()
+  const ok = <T>(data: T): Result<T> => ({ ok: true, data })
   return {
-    status: (semester: number) => get<CampusStatus>(`/status/${semester}`),
-    reports: (semester: number) => get<ReportRow[]>(`/reports?semester=${semester}`),
-    changes: (semester: number) => get<PendingChanges>(`/reports/changes?semester=${semester}`),
+    status: (semester: number) => get<CampusStatus>(`/status/${semester}`, () => ok(demoCampusStatus(program, semester))),
+    reports: (semester: number) => get<ReportRow[]>(`/reports?semester=${semester}`, () => ok(demoReports(program, semester))),
+    changes: (semester: number) =>
+      get<PendingChanges>(`/reports/changes?semester=${semester}`, () => ok(demoPendingChanges(program, semester))),
     report: (semester: number, reason: string, evidence?: string) =>
       post<ReportResult>('/reports', { semester, reason, ...(evidence ? { evidence } : {}) }),
     reveal: () => post<{ id: number; semester: number; action: string }[]>('/reveal'),
-    grades: (semester: number) => get<SemesterGrades>(`/siakad/grades?semester=${semester}`),
+    grades: (semester: number) => get<SemesterGrades>(`/siakad/grades?semester=${semester}`, () => ok(demoGrades(program, semester))),
     graduate: (nim: string, semester: number, gpa?: string, sk?: string) =>
       post<Graduation>('/graduations', { nim, semester, ...(gpa ? { gpa } : {}), ...(sk ? { sk } : {}) }),
-    student: (nim: string) => get<StudentRecord>(`/students/${q(nim)}`),
+    student: (nim: string) => get<StudentRecord>(`/students/${q(nim)}`, () => ok(demoStudentRecord(program, nim))),
     proof: (semester: number, nim: string, course: string) =>
-      get<ProofResponse>(`/proof?semester=${semester}&nim=${q(nim)}&course=${q(course)}`),
-    diplomas: () => get<DiplomaSummary[]>('/diplomas'),
-    diploma: (tokenId: number) => get<DiplomaDetail>(`/diplomas/${tokenId}`),
+      t
+        ? call<ProofResponse>(t, user, 'GET', `/proof?semester=${semester}&nim=${q(nim)}&course=${q(course)}`)
+        : sim
+          ? Promise.resolve<Result<ProofResponse>>({
+              ok: false,
+              status: 503,
+              error: 'Tautan bukti Merkle membutuhkan layanan kampus & blockchain aktif.',
+            })
+          : noCampus(),
+    diplomas: () => get<DiplomaSummary[]>('/diplomas', () => ok(demoDiplomas(user))),
+    diploma: (tokenId: number) => get<DiplomaDetail>(`/diplomas/${tokenId}`, () => demoDiplomaDetail(user, tokenId)),
     issue: (nim: string, holder: string) => post<DiplomaDetail>('/diplomas', { nim, holder }),
     revoke: (tokenId: number, reason: string) => post<{ tokenId: number; tx: string }>(`/diplomas/${tokenId}/revoke`, { reason }),
-    cards: () => get<CardSummary[]>('/cards'),
-    card: (cardId: number) => get<CardDetail>(`/cards/${cardId}`),
+    cards: () => get<CardSummary[]>('/cards', () => ok(demoCards(user))),
+    card: (cardId: number) => get<CardDetail>(`/cards/${cardId}`, () => demoCardDetail(user, cardId)),
     issueCard: (nim: string, holder: string) => post<CardDetail>('/cards', { nim, holder }),
     /** Extends the card; when a newer pas foto was approved, a new card replaces it instead (`reissued`). */
     renewCard: (cardId: number) =>
@@ -247,10 +293,10 @@ export function campusApi(user: PortalUser) {
         `/cards/${cardId}/renew`,
       ),
     revokeCard: (cardId: number, reason: string) => post<{ cardId: number; tx: string }>(`/cards/${cardId}/revoke`, { reason }),
-    siakadStudents: () => get<SiakadStudentRow[]>('/siakad/students'),
-    payments: (nim?: string) => get<LedgerRow[]>(`/payments${nim ? `?nim=${q(nim)}` : ''}`),
+    siakadStudents: () => get<SiakadStudentRow[]>('/siakad/students', () => ok(demoSiakadStudents(program))),
+    payments: (nim?: string) => get<LedgerRow[]>(`/payments${nim ? `?nim=${q(nim)}` : ''}`, () => ok(demoLedger(user, nim))),
     book: (receipt: string) => post<{ receipt: string; state: string }>(`/payments/${q(receipt)}/book`),
-    fees: () => get<Tariff[]>('/fees'),
+    fees: () => get<Tariff[]>('/fees', () => ok(demoFees())),
     publishFee: (t: { academicYear: number; feeType: FeeType; golongan: number; amount: number; reason?: string }) =>
       post<{ version: number; tx: string; effectiveFrom: number }>('/fees', t),
   }
@@ -388,18 +434,26 @@ const noGateway = async () => ({ ok: false as const, status: 503, error: (await 
 export function gatewayApi(user: PortalUser) {
   const g = config().bankGateway
   const t = g ? { url: g.url, secret: g.secret, aud: BANK_GATEWAY_AUDIENCE } : null
-  const get = <T>(path: string) => (t ? call<T>(t, user, 'GET', path) : noGateway())
-  const post = <T>(path: string, body: unknown = {}) => (t ? call<T>(t, user, 'POST', path, body) : noGateway())
+  const sim = !t && demoGatewaySim()
+  const get = <T>(path: string, fallback?: () => Result<T>) =>
+    t ? call<T>(t, user, 'GET', path) : sim && fallback ? Promise.resolve(fallback()) : noGateway()
+  const post = <T>(path: string, body: unknown = {}) =>
+    t ? call<T>(t, user, 'POST', path, body) : sim ? Promise.resolve(readOnlyDemoError<T>()) : noGateway()
+  const ok = <T>(data: T): Result<T> => ({ ok: true, data })
   return {
-    configured: t !== null,
-    settlements: () => get<Settlement[]>('/settlements'),
-    refunds: () => get<RefundView[]>('/refunds'),
-    refund: (receipt: string) => get<RefundView>(`/refunds/${q(receipt)}`),
+    configured: t !== null || sim,
+    settlements: () => get<Settlement[]>('/settlements', () => ok(demoSettlements(user))),
+    refunds: () => get<RefundView[]>('/refunds', () => ok(demoRefunds(user))),
+    refund: (receipt: string) =>
+      get<RefundView>(`/refunds/${q(receipt)}`, () => {
+        const found = demoRefunds(user).find(r => r.receipt.toLowerCase() === receipt.toLowerCase())
+        return found ? ok(found) : { ok: false, status: 404, error: 'Refund simulasi tidak ditemukan' }
+      }),
     requestRefund: (receipt: string, recipient: string) => post<RefundView>('/refunds', { receipt, recipient }),
     confirmRefund: (receipt: string, receivedHash: string, signature: string) =>
       post<RefundView>(`/refunds/${q(receipt)}/confirm`, { receivedHash, signature }),
-    audit: () => get<AuditRow[]>('/audit'),
-    receipt: (receipt: string) => get<ReceiptDetail>(`/receipts/${q(receipt)}`),
+    audit: () => get<AuditRow[]>('/audit', () => ok(demoAudit())),
+    receipt: (receipt: string) => get<ReceiptDetail>(`/receipts/${q(receipt)}`, () => demoReceipt(receipt)),
     sync: () => post<{ cursor: number }>('/sync'),
   }
 }
@@ -469,14 +523,18 @@ export type StudentDisbursement = {
 /** One funder's service (services/kip-service): its agency manages funds and batches; a student reads and acknowledges their own. */
 export function fundApi(user: PortalUser, f: FundService) {
   const t = { url: f.url, secret: f.secret, aud: KIP_AUDIENCE }
-  const get = <T>(path: string) => call<T>(t, user, 'GET', path)
-  const post = <T>(path: string, body: unknown = {}) => call<T>(t, user, 'POST', path, body)
+  const sim = !f.url && demoFundsSim()
+  const get = <T>(path: string, fallback?: () => Result<T>) =>
+    sim && fallback ? Promise.resolve(fallback()) : call<T>(t, user, 'GET', path)
+  const post = <T>(path: string, body: unknown = {}) =>
+    sim ? Promise.resolve(readOnlyDemoError<T>()) : call<T>(t, user, 'POST', path, body)
+  const ok = <T>(data: T): Result<T> => ({ ok: true, data })
   return {
     funder: f,
-    funds: () => get<Fund[]>('/funds'),
+    funds: () => get<Fund[]>('/funds', () => ok(demoFunds(f.code))),
     createFund: (code: string, name: string) => post<Fund>('/funds', { code, name }),
-    batches: () => get<BatchSummary[]>('/batches'),
-    batch: (id: number) => get<Batch>(`/batches/${id}`),
+    batches: () => get<BatchSummary[]>('/batches', () => ok(demoBatches(f.code))),
+    batch: (id: number) => get<Batch>(`/batches/${id}`, () => ok(demoBatchDetail(f.code, id))),
     createBatch: (
       fundId: string,
       semester: number,
@@ -484,7 +542,7 @@ export function fundApi(user: PortalUser, f: FundService) {
     ) => post<Batch>('/batches', { fundId, semester, students }),
     authorize: (id: number) => post<Batch>(`/batches/${id}/authorize`),
     disburse: (id: number) => post<Batch>(`/batches/${id}/disburse`),
-    disbursements: () => get<StudentDisbursement[]>('/disbursements'),
+    disbursements: () => get<StudentDisbursement[]>('/disbursements', () => ok(demoDisbursements(f.code, user))),
     acknowledge: (d: { fundId: string; semester: number; nim: string }, receivedHash: string, signature: string) =>
       post<{ state: DisbursementState }>(`/disbursements/${q(d.fundId)}/${d.semester}/${q(d.nim)}/acknowledge`, {
         receivedHash,
@@ -493,8 +551,8 @@ export function fundApi(user: PortalUser, f: FundService) {
   }
 }
 
-export const fundServices = () => config().funds
-export const fundService = (code: string) => config().funds.find(f => f.code === code) ?? null
+export const fundServices = () => (demoFundsSim() ? DEMO_FUNDERS : config().funds)
+export const fundService = (code: string) => fundServices().find(f => f.code === code) ?? null
 
 // ---- the partner bank's customer API (mock bank in the demo) ----
 
@@ -516,8 +574,9 @@ const noBank = async () => ({ ok: false as const, status: 503, error: (await get
  */
 export function bankApi(user: PortalUser) {
   const base = config().bankUrl
+  const sim = !base && demoBankSim()
   async function req<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Result<T>> {
-    if (!base) return noBank()
+    if (!base) return sim ? readOnlyDemoError<T>() : noBank()
     try {
       const res = await fetch(`${base}${path}`, {
         method,
@@ -540,10 +599,13 @@ export function bankApi(user: PortalUser) {
   }
   const nim = user.nim ?? ''
   return {
-    configured: base !== null,
+    configured: base !== null || sim,
     pay: (feeType: FeeType, semester: number, golongan: number, amount: number) =>
       req<BankPayment>('POST', '/va/payments', { program: user.program, nim, semester, golongan, amount, feeType }),
-    statement: () => req<StatementLine[]>('GET', `/accounts/students/${q(nim)}/statement`),
+    statement: () =>
+      sim
+        ? Promise.resolve<Result<StatementLine[]>>({ ok: true, data: demoStatement(nim) })
+        : req<StatementLine[]>('GET', `/accounts/students/${q(nim)}/statement`),
   }
 }
 
@@ -588,10 +650,22 @@ const noAttester = async () => ({ ok: false as const, status: 503, error: (await
 export function attesterApi(user: PortalUser) {
   const a = config().attester
   const t = a ? { url: a.url, secret: a.secret, aud: ATTESTER_AUDIENCE } : null
+  const sim = !t && demoAttesterSim()
   return {
-    queue: () => (t ? call<QueueItem[]>(t, user, 'GET', '/queue') : noAttester()),
-    attestations: () => (t ? call<Attestation[]>(t, user, 'GET', '/attestations') : noAttester()),
-    process: () => (t ? call<ProcessItem[]>(t, user, 'POST', '/process', {}) : noAttester()),
+    queue: () =>
+      t
+        ? call<QueueItem[]>(t, user, 'GET', '/queue')
+        : sim
+          ? Promise.resolve<Result<QueueItem[]>>({ ok: true, data: demoQueue() })
+          : noAttester(),
+    attestations: () =>
+      t
+        ? call<Attestation[]>(t, user, 'GET', '/attestations')
+        : sim
+          ? Promise.resolve<Result<Attestation[]>>({ ok: true, data: demoAttestations() })
+          : noAttester(),
+    process: () =>
+      t ? call<ProcessItem[]>(t, user, 'POST', '/process', {}) : sim ? Promise.resolve(readOnlyDemoError<ProcessItem[]>()) : noAttester(),
   }
 }
 

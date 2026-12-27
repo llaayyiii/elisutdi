@@ -1,6 +1,7 @@
 // Pas foto for the KTM through the program's campus-adapter: the student uploads (already cropped to 3:4 in the
 // browser), the campus approves or rejects, and the file is served back only to that student and the program's staff.
 // The portal stores nothing; it forwards with the signed-in user's token and the campus decides again.
+import { demoCampusSim, demoPhotos, readOnlyDemoError } from './demo-mode.ts'
 import { json, request, target } from './documents.ts'
 import type { PlainKey } from './i18n/messages/index.ts'
 import { getT } from './i18n/server.ts'
@@ -37,11 +38,20 @@ export const PHOTO_STATE_KEY: Record<PhotoState, PlainKey> = {
 
 export function photosApi(user: PortalUser) {
   const t = target(user)
+  const sim = !t && demoCampusSim(user.program)
   const post = <T>(path: string, body: unknown = {}) =>
-    json<T>(t, user, path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    sim
+      ? Promise.resolve(readOnlyDemoError<T>())
+      : json<T>(t, user, path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   return {
-    list: () => json<Photo[]>(t, user, '/photos'),
+    list: () =>
+      t
+        ? json<Photo[]>(t, user, '/photos')
+        : sim
+          ? Promise.resolve({ ok: true as const, data: demoPhotos(user) })
+          : json<Photo[]>(t, user, '/photos'),
     upload(file: Blob) {
+      if (!t && sim) return Promise.resolve(readOnlyDemoError<Photo>())
       const form = new FormData()
       form.set('file', file, 'pas-foto')
       return json<Photo>(t, user, '/photos', { method: 'POST', body: form })

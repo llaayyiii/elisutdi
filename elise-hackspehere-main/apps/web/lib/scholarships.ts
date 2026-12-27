@@ -4,6 +4,7 @@
 // services decide again. Server only.
 import { KIP_AUDIENCE, signServiceToken } from '@elise/service-auth'
 import type { FundService } from './config.ts'
+import { demoApplications, demoFundsSim, demoWindows, readOnlyDemoError } from './demo-mode.ts'
 import { getT } from './i18n/server.ts'
 import type { PortalUser } from './permissions.ts'
 import { call, campusTarget, fundServices, type Result, subjectOf } from './services.ts'
@@ -71,11 +72,14 @@ const q = encodeURIComponent
 
 export function scholarshipApi(user: PortalUser, f: FundService) {
   const t = { url: f.url, secret: f.secret, aud: KIP_AUDIENCE }
-  const get = <T>(path: string) => call<T>(t, user, 'GET', path)
-  const post = <T>(path: string, body: unknown = {}) => call<T>(t, user, 'POST', path, body)
+  const sim = !f.url && demoFundsSim()
+  const get = <T>(path: string, fallback?: () => Result<T>) =>
+    sim && fallback ? Promise.resolve(fallback()) : call<T>(t, user, 'GET', path)
+  const post = <T>(path: string, body: unknown = {}) =>
+    sim ? Promise.resolve(readOnlyDemoError<T>()) : call<T>(t, user, 'POST', path, body)
   return {
     funder: f,
-    windows: () => get<ApplicationWindow[]>('/windows'),
+    windows: () => get<ApplicationWindow[]>('/windows', () => ({ ok: true, data: demoWindows(f.code) })),
     openWindow: (w: {
       fundId: string
       semester: number
@@ -86,7 +90,11 @@ export function scholarshipApi(user: PortalUser, f: FundService) {
       closesAt: number | null
     }) => post<ApplicationWindow>('/windows', w),
     closeWindow: (id: number) => post<ApplicationWindow>(`/windows/${id}/close`),
-    applications: (windowId?: number) => get<Application[]>(`/applications${windowId ? `?window=${windowId}` : ''}`),
+    applications: (windowId?: number) =>
+      get<Application[]>(`/applications${windowId ? `?window=${windowId}` : ''}`, () => ({
+        ok: true,
+        data: demoApplications(f.code, user).filter(a => !windowId || a.windowId === windowId),
+      })),
     apply: (windowId: number, statement: string, document?: { name: string; base64: string }) =>
       post<Application>(`/windows/${windowId}/applications`, { statement, ...(document ? { document } : {}) }),
     verify: (id: number, proof: EnrolmentProof) =>

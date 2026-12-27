@@ -3,6 +3,7 @@
 // it forwards them with the signed-in user's service token, and the campus decides again who may see them.
 import { campusAudience, signServiceToken } from '@elise/service-auth'
 import { campusOf, config } from './config.ts'
+import { demoCampusSim, demoDocuments, demoRevisionSummaries, demoSimActive, readOnlyDemoError } from './demo-mode.ts'
 import { createT, DEFAULT_LOCALE, type Locale } from './i18n/core.ts'
 import { type Messages, messages, type T } from './i18n/messages/index.ts'
 import type { PortalUser } from './permissions.ts'
@@ -103,9 +104,16 @@ export const hasFile = (v: FormDataEntryValue | null): v is File => v instanceof
 
 export function documentsApi(user: PortalUser) {
   const t = target(user)
+  const sim = !t && demoCampusSim(user.program)
   return {
-    list: () => json<CampusDocument[]>(t, user, '/documents'),
+    list: () =>
+      t
+        ? json<CampusDocument[]>(t, user, '/documents')
+        : sim
+          ? Promise.resolve<Result<CampusDocument[]>>({ ok: true, data: demoDocuments(user.program ?? '') })
+          : json<CampusDocument[]>(t, user, '/documents'),
     upload(file: File, fields: UploadFields) {
+      if (!t && sim) return Promise.resolve(readOnlyDemoError<CampusDocument & { created: boolean }>())
       const form = new FormData()
       form.set('file', file, file.name)
       form.set('kind', String(fields.kind))
@@ -115,11 +123,13 @@ export function documentsApi(user: PortalUser) {
       return json<CampusDocument & { created: boolean }>(t, user, '/documents', { method: 'POST', body: form })
     },
     revoke: (sha: string, reason: string) =>
-      json<{ sha256: string; tx: string }>(t, user, `/documents/${encodeURIComponent(sha)}/revoke`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ reason }),
-      }),
+      !t && sim
+        ? Promise.resolve(readOnlyDemoError<{ sha256: string; tx: string }>())
+        : json<{ sha256: string; tx: string }>(t, user, `/documents/${encodeURIComponent(sha)}/revoke`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ reason }),
+          }),
     /** The decrypted file as the campus serves it, or null (not found, not allowed, unreachable). */
     async download(sha: string): Promise<Response | null> {
       if (!t) return null
@@ -135,6 +145,7 @@ export function documentsApi(user: PortalUser) {
 
 /** Every configured campus's revision count, read with the government user's token. No file is ever read. */
 export function revisionSummaries(user: PortalUser) {
+  if (demoSimActive()) return Promise.resolve(demoRevisionSummaries())
   return Promise.all(
     config().campuses.map(async c => ({
       program: c.program,

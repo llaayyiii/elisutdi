@@ -1,5 +1,6 @@
 // Student objections (keberatan) through the campus-adapter of the user's own program: the student's filing (signed in
 // the browser, relayed by the campus), the campus's answers, and the list with on-chain state. Server only.
+import { demoCampusSim, demoObjections, readOnlyDemoError } from './demo-mode.ts'
 import type { PortalUser } from './permissions.ts'
 import { call, campusTarget, type Result } from './services.ts'
 
@@ -63,11 +64,13 @@ const noCampus = { ok: false as const, status: 503, error: 'Layanan kampus untuk
 
 export function objectionApi(user: PortalUser) {
   const t = campusTarget(user)
-  const get = <T>(path: string): Promise<Result<T>> => (t ? call<T>(t, user, 'GET', path) : Promise.resolve(noCampus))
+  const sim = !t && demoCampusSim(user.program)
+  const get = <T>(path: string, fallback?: () => Result<T>): Promise<Result<T>> =>
+    t ? call<T>(t, user, 'GET', path) : sim && fallback ? Promise.resolve(fallback()) : Promise.resolve(noCampus)
   const post = <T>(path: string, body: unknown): Promise<Result<T>> =>
-    t ? call<T>(t, user, 'POST', path, body) : Promise.resolve(noCampus)
+    t ? call<T>(t, user, 'POST', path, body) : sim ? Promise.resolve(readOnlyDemoError<T>()) : Promise.resolve(noCampus)
   return {
-    list: () => get<ObjectionView[]>('/objections'),
+    list: () => get<ObjectionView[]>('/objections', () => ({ ok: true, data: demoObjections(user) })),
     // `wallet` is always the objection address registered on the account (studentWallet), never from a form
     draft: (f: FilingInput, wallet: string) => post<ObjectionDraft>('/objections/draft', { ...f, wallet }),
     file: (f: FilingInput & { statementSalt: string; nonce: string; signature: string }, wallet: string) =>

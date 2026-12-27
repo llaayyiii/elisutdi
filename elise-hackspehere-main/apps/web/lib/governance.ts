@@ -25,6 +25,7 @@ import { AI_ASSISTANT_AUDIENCE, GOVERNANCE_AUDIENCE } from '@elise/service-auth'
 import type { Hex } from 'viem'
 import { consortium } from './chain.ts'
 import { config, programName } from './config.ts'
+import { demoGovernanceSim, demoGovernanceView, readOnlyDemoError } from './demo-mode.ts'
 import { type Format, getT, type PlainKey, type T } from './i18n/index.ts'
 import type { PortalUser } from './permissions.ts'
 import { call, type Result } from './services.ts'
@@ -75,7 +76,7 @@ async function publicRegistry(): Promise<{ registry: PublicRegistry | null; erro
 export async function governanceView(): Promise<GovernanceView> {
   const t = await getT()
   const c = consortium()
-  if (!c) return { ok: false, error: t('pemerintah.council.error.noChain') }
+  if (!c) return demoGovernanceSim() ? demoGovernanceView() : { ok: false, error: t('pemerintah.council.error.noChain') }
   try {
     const [snapshot, reg] = await Promise.all([readGovernance(c.conn.client, c.dep), publicRegistry()])
     return {
@@ -106,10 +107,13 @@ export async function openProposalsFor(
 /** Writes through the governance service, as the signed-in superadmin. */
 export function governanceApi(user: PortalUser) {
   const g = config().governance
+  const sim = !g && demoGovernanceSim()
   const post = async <R>(path: string, body: unknown = {}): Promise<Result<R>> =>
     g
       ? call<R>({ ...g, aud: GOVERNANCE_AUDIENCE }, user, 'POST', path, body)
-      : { ok: false as const, status: 503, error: (await getT())('pemerintah.council.error.noService') }
+      : sim
+        ? readOnlyDemoError<R>()
+        : { ok: false as const, status: 503, error: (await getT())('pemerintah.council.error.noService') }
   return {
     propose: (input: { template: TemplateId; program?: string; newProgram?: string; account?: string; days?: number; reason: string }) =>
       post<{ id: number; tx: string; descriptionHash: string; target: Hex; data: Hex }>('/proposals', input),

@@ -4,6 +4,7 @@
 import { VERIFY_API_AUDIENCE } from '@elise/service-auth'
 import { type AccessEntry, type CredentialId, type FlagReason, ownCredentials } from './access-log.ts'
 import { config } from './config.ts'
+import { demoAccessEntries, demoApiKeys, demoApiRequests, demoVerifyApiSim, readOnlyDemoError } from './demo-mode.ts'
 import type { PortalUser } from './permissions.ts'
 import { call, campusApi, type Result } from './services.ts'
 
@@ -36,19 +37,26 @@ const none = { ok: false as const, status: 503, error: 'Layanan API verifikasi b
 export function verifyApi(user: PortalUser) {
   const s = config().verifyApi
   const t = s ? { ...s, aud: VERIFY_API_AUDIENCE } : null
-  const get = <T>(path: string): Promise<Result<T>> => (t ? call<T>(t, user, 'GET', path) : Promise.resolve(none))
-  const post = <T>(path: string, body: unknown = {}): Promise<Result<T>> =>
-    t ? call<T>(t, user, 'POST', path, body) : Promise.resolve(none)
+  const sim = !t && demoVerifyApiSim()
+  const get = <T>(path: string, fallback?: () => Result<T>): Promise<Result<T>> =>
+    t ? call<T>(t, user, 'GET', path) : sim && fallback ? Promise.resolve(fallback()) : Promise.resolve(none)
+  const post = <T>(path: string, body: unknown = {}, fallback?: () => Result<T>): Promise<Result<T>> =>
+    t ? call<T>(t, user, 'POST', path, body) : sim ? Promise.resolve(fallback ? fallback() : readOnlyDemoError<T>()) : Promise.resolve(none)
   return {
-    configured: t !== null,
+    configured: t !== null || sim,
     /** the public base URL employers call (the service's own URL in a local run) */
-    url: s?.url ?? null,
-    keys: () => get<ApiKey[]>('/admin/keys'),
-    requests: (limit = 50) => get<ApiRequest[]>(`/admin/requests?limit=${limit}`),
+    url: s?.url ?? (sim ? 'https://hr-api.example.invalid' : null),
+    keys: () => get<ApiKey[]>('/admin/keys', () => ({ ok: true, data: demoApiKeys() })),
+    requests: (limit = 50) =>
+      get<ApiRequest[]>(`/admin/requests?limit=${limit}`, () => ({ ok: true, data: demoApiRequests().slice(0, limit) })),
     issue: (label: string) => post<ApiKey & { key: string }>('/admin/keys', { label }),
     revoke: (id: string) => post<ApiKey>(`/admin/keys/${encodeURIComponent(id)}/revoke`),
     /** checks of these credentials; the caller passes only the signed-in student's own (see studentAccess) */
-    access: (credentials: CredentialId[]) => post<{ retentionDays: number; entries: AccessEntry[] }>('/access/entries', { credentials }),
+    access: (credentials: CredentialId[]) =>
+      post<{ retentionDays: number; entries: AccessEntry[] }>('/access/entries', { credentials }, () => ({
+        ok: true,
+        data: { retentionDays: 365, entries: demoAccessEntries(user) },
+      })),
     flag: (id: number, credentials: CredentialId[], reason: FlagReason, note: string) =>
       post<AccessEntry>(`/access/entries/${id}/flag`, { credentials, reason, note }),
   }
