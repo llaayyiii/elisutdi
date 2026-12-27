@@ -18,6 +18,7 @@ import {
   KSA,
   KSB,
 } from '../lib/demo-mode.ts'
+import { decideDemoPhoto, demoPhotoFileResponse, listDemoPhotos, uploadDemoPhoto } from '../lib/demo-photos.ts'
 import { demoVerifyLink, lookupDemoCard, lookupDemoDiploma, parseCardFieldsParam, parseCoursesParam } from '../lib/demo-verify.ts'
 import type { PortalUser } from '../lib/permissions.ts'
 
@@ -90,4 +91,31 @@ test('demo QR verification links stay short, filter allowed fields, and resolve 
   assert.equal(lookupDemoDiploma(99), null)
   assert.equal(lookupDemoCard(1)?.nim, '2305110003')
   assert.equal(lookupDemoCard(3)?.state, 'DICABUT')
+})
+
+test('demo pas foto flow: upload, privacy isolation, preview, and admin approval', async () => {
+  const prevSecret = process.env.ELISE_SESSION_SECRET
+  process.env.ELISE_SESSION_SECRET = 'x'.repeat(32)
+  try {
+    const file = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])], { type: 'image/jpeg' })
+    const uploaded = await uploadDemoPhoto(siti, file)
+    assert.equal(uploaded.ok, true)
+    if (!uploaded.ok) return
+    assert.equal(uploaded.data.state, 'pending')
+
+    const ownList = await listDemoPhotos(siti)
+    assert.ok(ownList.some(p => p.id === uploaded.data.id))
+
+    const other: PortalUser = { ...siti, id: 9, login: '2305110001', nim: '2305110001', name: 'Ahmad Fauzi' }
+    assert.equal(await demoPhotoFileResponse(other, uploaded.data.id), null, 'another student cannot read Siti photo')
+    assert.ok(await demoPhotoFileResponse(siti, uploaded.data.id), 'owner can read own photo')
+    assert.ok(await demoPhotoFileResponse(adminKsa, uploaded.data.id), 'program admin can read photo')
+
+    const approved = await decideDemoPhoto(adminKsa, uploaded.data.id, 'approved')
+    assert.equal(approved.ok, true)
+    if (approved.ok) assert.equal(approved.data.state, 'approved')
+  } finally {
+    if (prevSecret === undefined) delete process.env.ELISE_SESSION_SECRET
+    else process.env.ELISE_SESSION_SECRET = prevSecret
+  }
 })

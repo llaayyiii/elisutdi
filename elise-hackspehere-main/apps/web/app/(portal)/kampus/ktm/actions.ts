@@ -20,6 +20,7 @@ export async function approvePhoto(_prev: ActionState, form: FormData): Promise<
   if (!id) return failed(t('kampus.cards.photos.error.invalid'))
   const res = await photosApi(user).approve(id)
   revalidatePath('/kampus/ktm')
+  revalidatePath('/mahasiswa/ktm')
   if (!res.ok) return failed(res.error)
   return done(t('kampus.cards.photos.approved', { nim: res.data.nim }))
 }
@@ -36,6 +37,7 @@ export async function rejectPhoto(_prev: ActionState, form: FormData): Promise<A
   if (!reason) return failed(t('kampus.cards.photos.error.reasonRequired'))
   const res = await photosApi(user).reject(id, reason)
   revalidatePath('/kampus/ktm')
+  revalidatePath('/mahasiswa/ktm')
   if (!res.ok) return failed(res.error)
   return done(t('kampus.cards.photos.rejected', { nim: res.data.nim }))
 }
