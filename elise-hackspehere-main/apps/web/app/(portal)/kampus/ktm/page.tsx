@@ -41,7 +41,9 @@ export default async function CampusCardsPage() {
   // the holder's status now, from SIAKAD; the card's own status is only what it said on the day it was issued
   const siakadStatus = new Map(roster.map(s => [s.nim, s.status]))
   const siakadLabel = new Map(roster.map(s => [s.nim, siakadWord(s.status)]))
-  const wallets = new Map(eligible.map(s => [s.nim, user.program ? db.walletOf(user.program, s.nim, 'card') : null]))
+  const wallets = new Map(
+    await Promise.all(eligible.map(async s => [s.nim, user.program ? await db.walletOf(user.program, s.nim, 'card') : null] as const)),
+  )
   const ready = eligible.filter(s => wallets.get(s.nim))
 
   return (

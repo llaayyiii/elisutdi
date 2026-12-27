@@ -45,6 +45,10 @@ export default async function CampusPaymentsPage() {
   const bank = new Map((settlements.ok ? settlements.data : []).filter(s => s.receipt).map(s => [s.receipt as string, s]))
   const refundOf = new Map((refunds.ok ? refunds.data : []).map(r => [r.receipt, r]))
   const rows = ledger.ok ? ledger.data : []
+  const paymentNims = [...new Set(rows.map(r => r.record?.nim ?? bank.get(r.receipt)?.nim ?? null).filter((n): n is string => !!n))]
+  const paymentWallets = new Map(
+    await Promise.all(paymentNims.map(async n => [n, user.program ? await db.walletOf(user.program, n, 'payment') : null] as const)),
+  )
   const count = (f: (r: (typeof rows)[number]) => boolean) => rows.filter(f).length
   // the same finding definitions as the government audit (lib/payment-findings)
   const findingInput = (r: (typeof rows)[number]) => ({
@@ -171,7 +175,7 @@ export default async function CampusPaymentsPage() {
                   !refund &&
                   (r.record?.bookState === 'received' || r.record?.bookState === 'failed')
                 const canRefund = admin && r.doubleCharged && !r.refund && !refund && payer === 'MAHASISWA'
-                const wallet = nim && user.program ? db.walletOf(user.program, nim, 'payment') : null
+                const wallet = nim ? (paymentWallets.get(nim) ?? null) : null
                 return {
                   id: r.receipt,
                   search: `${nim ?? ''} ${nim ? (names.get(nim) ?? '') : ''} ${semester ? f.semester(semester) : ''} ${r.feeType}`,

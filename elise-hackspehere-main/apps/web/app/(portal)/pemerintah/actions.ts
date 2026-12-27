@@ -87,7 +87,7 @@ export async function createBatch(_prev: ActionState, form: FormData): Promise<A
   if (!nims.length || nims.length > 200 || !nims.every(n => NIM.test(n))) return failed(o.t('pemerintah.funds.error.nims'))
   if (!Number.isInteger(allowance) || allowance < 0) return failed(o.t('pemerintah.funds.error.allowance'))
   const db = await portalDb()
-  const students = nims.map(nim => ({ nim, wallet: db.walletByNim(nim, 'fund'), golongan, allowance }))
+  const students = await Promise.all(nims.map(async nim => ({ nim, wallet: await db.walletByNim(nim, 'fund'), golongan, allowance })))
   const res = await fundApi(o.user, o.funder).createBatch(fundId, semester, students)
   revalidatePath('/pemerintah', 'layout')
   if (!res.ok) return failed(res.error)

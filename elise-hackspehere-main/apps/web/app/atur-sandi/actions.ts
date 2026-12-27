@@ -10,7 +10,7 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/
 /** Who a link is for (name and login only), so the page can say whose password is being set. Null when it doesn't work. */
 export async function linkInfo(token: string): Promise<{ name: string; login: string; purpose: 'setup' | 'reset' } | null> {
   if (!TOKEN.test(token)) return null
-  const l = (await portalDb()).passwordLink(token)
+  const l = await (await portalDb()).passwordLink(token)
   return l ? { name: l.user.name, login: l.user.login, purpose: l.purpose } : null
 }
 

@@ -172,8 +172,10 @@ function migrateUsers(db: DatabaseSync) {
   }
 }
 
-function toUser(r: Record<string, unknown> | undefined): UserRow | undefined {
+export function toUserRow(r: Record<string, unknown> | undefined | null): UserRow | undefined {
   if (!r) return undefined
+  const active = r.active === undefined || r.active === null ? true : typeof r.active === 'boolean' ? r.active : Number(r.active) === 1
+  const superadmin = r.role === 'pemerintah' && (typeof r.superadmin === 'boolean' ? r.superadmin : Number(r.superadmin ?? 0) === 1)
   return {
     id: Number(r.id),
     login: String(r.login),
@@ -183,14 +185,23 @@ function toUser(r: Record<string, unknown> | undefined): UserRow | undefined {
     nim: (r.nim as string | null) ?? null,
     agency: (r.agency as Agency | null) ?? null,
     wallet: (r.wallet as string | null) ?? null,
-    superadmin: r.role === 'pemerintah' && Number(r.superadmin ?? 0) === 1,
+    superadmin,
     password_hash: String(r.password_hash),
     session_version: Number(r.session_version),
     created_at: String(r.created_at),
-    active: Number(r.active ?? 1) === 1,
+    active,
     created_by: (r.created_by as string | null) ?? null,
   }
 }
+
+export function assertNewUser(u: NewUser) {
+  if ((u.role === 'admin' || u.role === 'dosen') && !u.program) throw new Error('akun kampus wajib punya prodi')
+  if (u.role === 'mahasiswa' && (!u.program || !u.nim)) throw new Error('akun mahasiswa wajib punya prodi dan NIM')
+  if (u.role === 'pemerintah' && !u.agency) throw new Error('akun pemerintah wajib punya lembaga')
+  if (u.superadmin && u.role !== 'pemerintah') throw new Error('hanya akun pemerintah yang bisa menjadi superadmin')
+}
+
+const toUser = toUserRow
 
 export function openDb(dataDir: string) {
   let path = ':memory:'
@@ -275,10 +286,7 @@ export function openDb(dataDir: string) {
     },
 
     createUser(u: NewUser) {
-      if ((u.role === 'admin' || u.role === 'dosen') && !u.program) throw new Error('akun kampus wajib punya prodi')
-      if (u.role === 'mahasiswa' && (!u.program || !u.nim)) throw new Error('akun mahasiswa wajib punya prodi dan NIM')
-      if (u.role === 'pemerintah' && !u.agency) throw new Error('akun pemerintah wajib punya lembaga')
-      if (u.superadmin && u.role !== 'pemerintah') throw new Error('hanya akun pemerintah yang bisa menjadi superadmin')
+      assertNewUser(u)
       const res = db
         .prepare(
           'insert into users(login, name, role, program, nim, agency, wallet, superadmin, password_hash, created_at, created_by) values (?,?,?,?,?,?,?,?,?,?,?)',
@@ -410,6 +418,60 @@ export function openDb(dataDir: string) {
 
 export type PortalDb = ReturnType<typeof openDb>
 
+/** Async portal database interface implemented by both local SQLite and cloud Supabase. */
+export type PortalStore = {
+  userById: (id: number) => Promise<UserRow | undefined>
+  userByLogin: (login: string) => Promise<UserRow | undefined>
+  walletOf: (program: string, nim: string, context: WalletContext) => Promise<string | null>
+  walletByNim: (nim: string, context: WalletContext) => Promise<string | null>
+  contextWallets: (userId: number) => Promise<Partial<Record<WalletContext, string>>>
+  registerWallets: (userId: number, wallet: string, contexts: Record<WalletContext, string>) => Promise<void>
+  createUser: (u: NewUser) => Promise<number>
+  staffOf: (program: string) => Promise<UserRow[]>
+  campusAdmins: () => Promise<UserRow[]>
+  setActive: (id: number, active: boolean) => Promise<void>
+  createPasswordLink: (userId: number, purpose: LinkPurpose, createdBy: string, now?: number, ttlSec?: number) => Promise<string>
+  passwordLink: (token: string, now?: number) => Promise<{ user: UserRow; purpose: LinkPurpose; expiresAt: number } | null>
+  consumePasswordLink: (token: string, passwordHash: string, now?: number) => Promise<UserRow | null>
+  openLinkOf: (userId: number, now?: number) => Promise<{ purpose: LinkPurpose; expires_at: number } | null>
+  bumpSessionVersion: (id: number) => Promise<void>
+  setPassword: (id: number, hash: string) => Promise<void>
+  count: () => Promise<number>
+  recordFailure: (keys: string[], at: number) => Promise<void>
+  failures: (key: string, since: number) => Promise<number[]>
+  clearFailures: (key: string) => Promise<void>
+  pruneFailures: (before: number) => Promise<void>
+  close: () => void
+}
+
+/** Wraps the synchronous SQLite handle in the async PortalStore contract. */
+export function wrapSqliteDb(db: PortalDb): PortalStore {
+  return {
+    userById: async id => db.userById(id),
+    userByLogin: async login => db.userByLogin(login),
+    walletOf: async (program, nim, context) => db.walletOf(program, nim, context),
+    walletByNim: async (nim, context) => db.walletByNim(nim, context),
+    contextWallets: async userId => db.contextWallets(userId),
+    registerWallets: async (userId, wallet, contexts) => db.registerWallets(userId, wallet, contexts),
+    createUser: async u => db.createUser(u),
+    staffOf: async program => db.staffOf(program),
+    campusAdmins: async () => db.campusAdmins(),
+    setActive: async (id, active) => db.setActive(id, active),
+    createPasswordLink: async (userId, purpose, createdBy, now, ttlSec) => db.createPasswordLink(userId, purpose, createdBy, now, ttlSec),
+    passwordLink: async (token, now) => db.passwordLink(token, now),
+    consumePasswordLink: async (token, passwordHash, now) => db.consumePasswordLink(token, passwordHash, now),
+    openLinkOf: async (userId, now) => db.openLinkOf(userId, now),
+    bumpSessionVersion: async id => db.bumpSessionVersion(id),
+    setPassword: async (id, hash) => db.setPassword(id, hash),
+    count: async () => db.count(),
+    recordFailure: async (keys, at) => db.recordFailure(keys, at),
+    failures: async (key, since) => db.failures(key, since),
+    clearFailures: async key => db.clearFailures(key),
+    pruneFailures: async before => db.pruneFailures(before),
+    close: () => db.close(),
+  }
+}
+
 /** Inserts the demo accounts that are missing; demo students get their per-context addresses as well. */
 export function seedDemo(db: PortalDb, passwordHash: string) {
   for (const a of DEMO_ACCOUNTS) {
@@ -419,5 +481,23 @@ export function seedDemo(db: PortalDb, passwordHash: string) {
     // only while the account still has the demo wallet and nothing registered over it
     if (u && contexts && a.wallet && u.wallet === a.wallet && Object.keys(db.contextWallets(u.id)).length === 0)
       db.registerWallets(u.id, a.wallet, contexts)
+  }
+}
+
+/** Async version of seedDemo for cloud stores such as Supabase. */
+export async function seedDemoAsync(store: PortalStore, passwordHash: string) {
+  for (const a of DEMO_ACCOUNTS) {
+    let u = await store.userByLogin(a.login)
+    if (!u) {
+      try {
+        await store.createUser({ ...a, passwordHash })
+      } catch {
+        // another serverless instance may have inserted this demo account concurrently
+      }
+      u = await store.userByLogin(a.login)
+    }
+    const contexts = a.role === 'mahasiswa' && a.program ? demoContextWallets(a.login, a.program) : null
+    if (u && contexts && a.wallet && u.wallet === a.wallet && Object.keys(await store.contextWallets(u.id)).length === 0)
+      await store.registerWallets(u.id, a.wallet, contexts)
   }
 }

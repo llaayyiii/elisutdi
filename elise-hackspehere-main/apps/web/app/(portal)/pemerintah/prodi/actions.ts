@@ -34,8 +34,9 @@ export async function createCampusAdmin(_prev: LinkState, form: FormData): Promi
   const checked = checkNewAccount({ login: form.get('login'), name: form.get('name'), role: 'admin' }, ['admin'])
   if (!checked.ok) return { ok: false, message: staffErrorText(await getT(), checked.error) }
   const db = await portalDb()
-  if (db.userByLogin(checked.login)) return { ok: false, message: t('pemerintah.programs.error.loginTaken', { login: checked.login }) }
-  const id = db.createUser({
+  if (await db.userByLogin(checked.login))
+    return { ok: false, message: t('pemerintah.programs.error.loginTaken', { login: checked.login }) }
+  const id = await db.createUser({
     login: checked.login,
     name: checked.name,
     role: 'admin',
@@ -43,7 +44,7 @@ export async function createCampusAdmin(_prev: LinkState, form: FormData): Promi
     passwordHash: await hashPassword(randomBytes(32).toString('base64url')),
     createdBy: user.login,
   })
-  const token = db.createPasswordLink(id, 'setup', user.login)
+  const token = await db.createPasswordLink(id, 'setup', user.login)
   revalidatePath('/pemerintah/prodi')
   return {
     ok: true,

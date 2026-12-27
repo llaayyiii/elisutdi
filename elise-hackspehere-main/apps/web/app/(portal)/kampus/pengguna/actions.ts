@@ -26,8 +26,8 @@ export async function addStaff(_prev: LinkState, form: FormData): Promise<LinkSt
   const checked = checkNewAccount({ login: form.get('login'), name: form.get('name'), role: form.get('role') })
   if (!checked.ok) return { ok: false, message: staffErrorText(t, checked.error) }
   const db = await portalDb()
-  if (db.userByLogin(checked.login)) return { ok: false, message: t('kampus.staff.error.taken', { login: checked.login }) }
-  const id = db.createUser({
+  if (await db.userByLogin(checked.login)) return { ok: false, message: t('kampus.staff.error.taken', { login: checked.login }) }
+  const id = await db.createUser({
     login: checked.login,
     name: checked.name,
     role: checked.role,
@@ -35,7 +35,7 @@ export async function addStaff(_prev: LinkState, form: FormData): Promise<LinkSt
     passwordHash: await lockedHash(),
     createdBy: user.login,
   })
-  const token = db.createPasswordLink(id, 'setup', user.login)
+  const token = await db.createPasswordLink(id, 'setup', user.login)
   revalidatePath('/kampus/pengguna')
   return {
     ok: true,
@@ -49,12 +49,12 @@ export async function resetPassword(_prev: LinkState, form: FormData): Promise<L
   const user = await admin()
   if (!user) return denied()
   const db = await portalDb()
-  const target = db.userById(Number(form.get('id')))
+  const target = await db.userById(Number(form.get('id')))
   if (!target || !mayManage(user, target)) return denied()
   const t = await getT()
   if (!target.active) return { ok: false, message: t('kampus.staff.error.inactive') }
-  db.setPassword(target.id, await lockedHash())
-  const token = db.createPasswordLink(target.id, 'reset', user.login)
+  await db.setPassword(target.id, await lockedHash())
+  const token = await db.createPasswordLink(target.id, 'reset', user.login)
   revalidatePath('/kampus/pengguna')
   return {
     ok: true,
@@ -68,10 +68,10 @@ export async function setStaffActive(_prev: LinkState, form: FormData): Promise<
   const user = await admin()
   if (!user) return denied()
   const db = await portalDb()
-  const target = db.userById(Number(form.get('id')))
+  const target = await db.userById(Number(form.get('id')))
   if (!target || !mayManage(user, target)) return denied()
   const active = form.get('active') === '1'
-  db.setActive(target.id, active)
+  await db.setActive(target.id, active)
   revalidatePath('/kampus/pengguna')
   return {
     ok: true,

@@ -61,9 +61,13 @@ export default async function ChecklistPage({ searchParams }: Props) {
   const kode = (await searchParams).kode
   const code = typeof kode === 'string' ? kode : ''
   const [view, db] = await Promise.all([governanceView(), portalDb()])
+  const admins = view.ok && isProgramCode(code) ? await db.campusAdmins() : []
+  const waitingIds = new Set(
+    (await Promise.all(admins.map(async a => ((await db.openLinkOf(a.id)) ? a.id : null)))).filter((id): id is number => id !== null),
+  )
   const program =
     view.ok && isProgramCode(code)
-      ? onboardingPrograms(view.report, db.campusAdmins(), id => !!db.openLinkOf(id)).find(p => p.code === code)
+      ? onboardingPrograms(view.report, admins, id => waitingIds.has(id)).find(p => p.code === code)
       : undefined
   const health = program?.service ? await serviceHealth(program.code) : null
   const keyMatches = !!health?.address && !!program?.issuer && health.address.toLowerCase() === program.issuer.toLowerCase()

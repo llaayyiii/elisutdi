@@ -32,15 +32,17 @@ export default async function DiplomaPage() {
   for (const g of grades) if (g.ok) for (const x of g.data.grades) names.set(x.nim, x.name)
   const active = new Set(diplomas.ok ? diplomas.data.filter(d => !d.revoked).map(d => d.nim) : [])
   const graduates = grades.flatMap(g => (g.ok ? g.data.graduations : []))
-  const candidates: Candidate[] = graduates
-    .filter(g => !active.has(g.nim))
-    .map(g => ({
-      nim: g.nim,
-      name: names.get(g.nim) ?? g.nim,
-      semester: g.semester,
-      gpa: g.gpa,
-      wallet: user.program ? db.walletOf(user.program, g.nim, 'diploma') : null,
-    }))
+  const candidates: Candidate[] = await Promise.all(
+    graduates
+      .filter(g => !active.has(g.nim))
+      .map(async g => ({
+        nim: g.nim,
+        name: names.get(g.nim) ?? g.nim,
+        semester: g.semester,
+        gpa: g.gpa,
+        wallet: user.program ? await db.walletOf(user.program, g.nim, 'diploma') : null,
+      })),
+  )
   const gradeErrors = grades.filter(g => !g.ok).map(g => (g.ok ? '' : g.error))
 
   const list = diplomas.ok ? diplomas.data : []

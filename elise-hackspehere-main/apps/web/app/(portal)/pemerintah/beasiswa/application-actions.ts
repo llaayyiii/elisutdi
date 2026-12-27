@@ -65,7 +65,7 @@ export async function approveApplication(_prev: ActionState, form: FormData): Pr
   if (!o.ok) return o.error
   const nim = String(form.get('nim') ?? '').trim()
   // the recipient is the scholarship address registered on the student's account, never typed in
-  const wallet = (await portalDb()).walletByNim(nim, 'fund')
+  const wallet = await (await portalDb()).walletByNim(nim, 'fund')
   const res = await scholarshipApi(o.user, o.funder).approve(Number(form.get('id')), wallet)
   revalidatePath('/pemerintah', 'layout')
   if (!res.ok) return failed(res.error)

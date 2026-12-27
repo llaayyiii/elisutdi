@@ -67,7 +67,7 @@ export async function registerWallet(input: {
   }
   if (new Set([wallet, ...Object.values(addresses)]).size !== WALLET_CONTEXTS.length + 1)
     return failed(t('mahasiswa.wallet.error.contexts'))
-  ;(await portalDb()).registerWallets(user.id, wallet, addresses)
+  await (await portalDb()).registerWallets(user.id, wallet, addresses)
   revalidatePath('/mahasiswa', 'layout')
   return done(t('mahasiswa.wallet.done', { address: wallet }))
 }

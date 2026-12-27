@@ -22,7 +22,11 @@ export default async function ProgramsPage() {
   const { t, f } = await getI18n()
   const chainLabel = (c: 'terdaftar' | 'dibekukan' | 'diusulkan') => t(`pemerintah.programs.chain.${c}`)
   const [view, db] = await Promise.all([governanceView(), portalDb()])
-  const programs = view.ok ? onboardingPrograms(view.report, db.campusAdmins(), id => !!db.openLinkOf(id)) : []
+  const admins = view.ok ? await db.campusAdmins() : []
+  const waitingIds = new Set(
+    (await Promise.all(admins.map(async a => ((await db.openLinkOf(a.id)) ? a.id : null)))).filter((id): id is number => id !== null),
+  )
+  const programs = view.ok ? onboardingPrograms(view.report, admins, id => waitingIds.has(id)) : []
 
   return (
     <>

@@ -6,7 +6,8 @@
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { isAddress } from 'viem'
-import { openDb } from '../lib/db.ts'
+import { openDb, wrapSqliteDb } from '../lib/db.ts'
+import { openSupabaseDb } from '../lib/db-supabase.ts'
 import { hashPassword, MIN_PASSWORD_LENGTH } from '../lib/password.ts'
 import { AGENCIES, type Agency, ROLES, type Role } from '../lib/permissions.ts'
 
@@ -42,8 +43,13 @@ if (!password) {
 }
 if (password.length < MIN_PASSWORD_LENGTH) stop(`kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter`)
 
-const db = openDb(process.env.ELISE_DATA_DIR?.trim() || '.data')
-const id = db.createUser({
+const supabaseUrl = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.SUPABASE_SECRET_KEY?.trim()
+const db =
+  supabaseUrl && supabaseKey
+    ? openSupabaseDb({ url: supabaseUrl.replace(/\/+$/, ''), serviceKey: supabaseKey })
+    : wrapSqliteDb(openDb(process.env.ELISE_DATA_DIR?.trim() || '.data'))
+const id = await db.createUser({
   login: a.login,
   name: a.name,
   role: a.role as Role,

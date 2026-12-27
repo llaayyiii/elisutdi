@@ -39,9 +39,22 @@ export type Config = {
   semesters: number[]
   /** the public chain consortium blocks are anchored to (read-only, for /transparansi); null when not configured */
   publicChain: PublicChainConfig | null
+  /** Supabase cloud database (PostgREST + service role / secret key); null falls back to local SQLite */
+  supabase: SupabaseConfig | null
 }
 
 export type PublicChainConfig = { rpcUrl: string; chainId: number; deployment: string; name: string | null; explorer: string | null }
+export type SupabaseConfig = { url: string; serviceKey: string }
+
+function supabaseOf(env: Record<string, string | undefined>): SupabaseConfig | null {
+  const url = env.SUPABASE_URL?.trim() || env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_SECRET_KEY?.trim()
+  if (!url && !serviceKey) return null
+  if (!url) throw new Error('SUPABASE_URL belum di-set')
+  if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY (atau SUPABASE_SECRET_KEY) belum di-set')
+  if (!/^https?:\/\//i.test(url)) throw new Error('SUPABASE_URL harus diawali https:// atau http://')
+  return { url: trimSlash(url), serviceKey }
+}
 
 function publicChainOf(env: Record<string, string | undefined>): PublicChainConfig | null {
   const rpcUrl = env.PUBLIC_RPC_URL?.trim()
@@ -179,6 +192,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     chain: rpcUrl ? { rpcUrl, chainId: Number(need(env, 'CONSORTIUM_CHAIN_ID')), deployment: need(env, 'CONSORTIUM_DEPLOYMENT') } : null,
     semesters,
     publicChain: publicChainOf(env),
+    supabase: supabaseOf(env),
   }
 }
 

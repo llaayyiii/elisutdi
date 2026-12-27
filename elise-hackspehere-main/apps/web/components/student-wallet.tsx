@@ -11,7 +11,7 @@ import { WalletProvider } from './wallet'
 
 export async function StudentWallet({ user, children }: { user: PortalUser; children: ReactNode }) {
   const c = config()
-  const contexts = (await portalDb()).contextWallets(user.id)
+  const contexts = await (await portalDb()).contextWallets(user.id)
   return (
     <WalletProvider
       login={user.login}

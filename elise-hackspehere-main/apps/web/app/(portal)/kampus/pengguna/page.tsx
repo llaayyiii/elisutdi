@@ -20,8 +20,8 @@ export default async function StaffPage() {
   const user = await requireUser('/kampus/pengguna')
   const { t, f } = await getI18n()
   const db = await portalDb()
-  const staff = db.staffOf(user.program ?? '')
-  const pending = new Map(staff.map(s => [s.id, db.openLinkOf(s.id)]))
+  const staff = await db.staffOf(user.program ?? '')
+  const pending = new Map(await Promise.all(staff.map(async s => [s.id, await db.openLinkOf(s.id)] as const)))
   const active = staff.filter(s => s.active)
 
   return (
