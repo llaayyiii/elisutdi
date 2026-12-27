@@ -2,6 +2,18 @@
 // Activated ONLY when config().demo === true AND the corresponding backend service / chain env var is unset.
 // Every write action honestly returns 503 instead of faking a blockchain transaction.
 import { type GovernanceReport, programIdOf, reasonHash } from '@elise/chain'
+import {
+  type CardDisclosure,
+  type CourseDisclosure,
+  cardClaims,
+  DIPLOMA_PROOF_PURPOSE,
+  DIPLOMA_PROOF_TYPE,
+  DIPLOMA_VC_CONTEXT,
+  DIPLOMA_VC_TYPE,
+  didOf,
+  disclosureDigest,
+} from '@elise/credentials'
+import { LULUS, YUDISIUM } from '@elise/hashing'
 import type { Hex } from 'viem'
 import type { AccessEntry } from './access-log.ts'
 import type { ObjectionCounts, ProgramSemester } from './chain.ts'
@@ -489,10 +501,40 @@ export function demoDiplomas(user: PortalUser): DiplomaSummary[] {
   return user.role === 'mahasiswa' ? all.filter(d => d.nim === user.nim) : all
 }
 
+const DEMO_SIG: Hex = `0x${'11'.repeat(65)}`
+const salt16 = (n: number): Hex => `0x${n.toString(16).padStart(32, '0')}`
+const DEMO_PHOTO_SVG =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#dbeafe"/><circle cx="300" cy="290" r="120" fill="#60a5fa"/><path d="M120 720c20-165 110-250 180-250s160 85 180 250z" fill="#3b82f6"/></svg>',
+  )
+
 export function demoDiplomaDetail(user: PortalUser, tokenId: number): Result<DiplomaDetail> {
   if (user.program !== KSA || tokenId !== 1) return { ok: false, status: 404, error: 'Ijazah simulasi tidak ditemukan' }
   if (user.role === 'mahasiswa' && user.nim !== '2305110002')
     return { ok: false, status: 403, error: 'Anda hanya dapat membuka ijazah Anda sendiri' }
+  const programId = programIdOf(KSA)
+  const issuer = addr(0xca01)
+  const issuedAt = ISO(20)
+  const gradRoot = h32(20242 + 100)
+  const nimHash = h32(0x2305110002)
+  const disclosures: CourseDisclosure[] = [
+    {
+      salt: h32(0xaa01),
+      semesterId: 20242,
+      title: 'Skripsi',
+      record: { nimHash, courseCode: 'IF4101', credits: 6, letterGrade: 'A', scoreX100: 9200, version: 1 },
+      proof: [],
+    },
+    {
+      salt: h32(0xaa02),
+      semesterId: 20242,
+      title: 'Keamanan Informasi',
+      record: { nimHash, courseCode: 'IF3204', credits: 3, letterGrade: 'A', scoreX100: 8850, version: 1 },
+      proof: [],
+    },
+  ]
+  const courseDigests = disclosures.map(disclosureDigest)
   return {
     ok: true,
     data: {
@@ -503,45 +545,48 @@ export function demoDiplomaDetail(user: PortalUser, tokenId: number): Result<Dip
       mintTx: h32(0xd001),
       revoked: null,
       package: {
-        t: 'ijazah',
-        v: 1,
+        v: 2,
         tokenId: 1,
-        programId: programIdOf(KSA),
-        holder: SITI_WALLET,
-        graduationSemester: 20242,
-        credential: {
-          '@context': ['https://www.w3.org/ns/credentials/v2'],
-          type: ['VerifiableCredential', 'AcademicDiploma'],
-          issuer: addr(0xca01),
-          validFrom: ISO(20),
+        vc: {
+          '@context': [...DIPLOMA_VC_CONTEXT],
+          type: [...DIPLOMA_VC_TYPE],
+          id: 'urn:elise:diploma:sim:1',
+          issuer: { id: didOf(issuer), name: 'Kampus Simulasi A' },
+          validFrom: issuedAt,
           credentialSubject: {
-            id: `did:ethr:${SITI_WALLET}`,
+            id: didOf(SITI_WALLET),
             name: 'Siti Rahmawati',
-            program: 'S1 Informatika',
-            degree: 'Sarjana Komputer (S.Kom.)',
-            institution: 'Kampus Simulasi A (Simulasi)',
-            graduationSemester: 20242,
-            gpa: '3.84',
-            credits: 144,
-            nimHash: h32(0x2305110002),
+            achieved: {
+              title: 'Sarjana Komputer (S1 Informatika)',
+              awardingBody: 'Kampus Simulasi A',
+              semesterId: 20242,
+              credits: 144,
+              gpa: '3.84',
+              courseCount: disclosures.length,
+              courseDigests,
+            },
+            elise: {
+              programId,
+              semesterId: 20242,
+              sourceRoot: gradRoot,
+              subject: nimHash,
+              sources: [{ semesterId: 20242, root: gradRoot, nimHash }],
+            },
+          },
+          proof: {
+            type: DIPLOMA_PROOF_TYPE,
+            created: issuedAt,
+            verificationMethod: `${didOf(issuer)}#controller`,
+            proofPurpose: DIPLOMA_PROOF_PURPOSE,
+            proofValue: DEMO_SIG,
           },
         },
-        yudisiumProof: [],
-        courses: [
-          {
-            semesterId: 20242,
-            record: { nimHash: h32(0x2305110002), courseCode: 'IF4101', credits: 6, letterGrade: 'A', scoreX100: 9200, version: 1 },
-            courseName: 'Skripsi',
-            proof: [],
-          },
-          {
-            semesterId: 20242,
-            record: { nimHash: h32(0x2305110002), courseCode: 'IF3204', credits: 3, letterGrade: 'A', scoreX100: 8850, version: 1 },
-            courseName: 'Keamanan Informasi',
-            proof: [],
-          },
-        ],
-      } as unknown as DiplomaDetail['package'],
+        disclosures,
+        graduation: {
+          record: { nimHash, courseCode: YUDISIUM, credits: 144, letterGrade: LULUS, scoreX100: 384, version: 1 },
+          proof: [],
+        },
+      },
     },
   }
 }
@@ -602,35 +647,38 @@ export function demoCards(user: PortalUser): CardSummary[] {
 export function demoCardDetail(user: PortalUser, cardId: number): Result<CardDetail> {
   const card = demoCards(user).find(c => c.cardId === cardId)
   if (!card) return { ok: false, status: 404, error: 'KTM simulasi tidak ditemukan' }
-  const student = (STUDENTS[user.program ?? ''] ?? []).find(s => s.nim === card.nim)
+  const program = user.program ?? KSA
+  const student = (STUDENTS[program] ?? []).find(s => s.nim === card.nim)
+  const issuerName = program === KSB ? 'Kampus Simulasi B' : 'Kampus Simulasi A'
+  const disclosures: CardDisclosure[] = [
+    { field: 'nama', salt: salt16(cardId * 10 + 1), value: student?.name ?? card.name },
+    { field: 'nim', salt: salt16(cardId * 10 + 2), value: card.nim },
+    { field: 'email', salt: salt16(cardId * 10 + 3), value: student?.email ?? '' },
+    { field: 'prodi', salt: salt16(cardId * 10 + 4), value: student?.prodi ?? 'S1 Informatika' },
+    { field: 'fakultas', salt: salt16(cardId * 10 + 5), value: student?.fakultas ?? 'Fakultas Ilmu Komputer' },
+    { field: 'jenjang', salt: salt16(cardId * 10 + 6), value: student?.jenjang ?? 'S1' },
+    { field: 'angkatan', salt: salt16(cardId * 10 + 7), value: student?.angkatan ?? '2023' },
+    { field: 'foto', salt: salt16(cardId * 10 + 8), value: h32(0xf000 + card.cardId) },
+  ]
+  const claims = cardClaims({
+    programId: programIdOf(program),
+    issuer: program === KSB ? addr(0xca02) : addr(0xca01),
+    issuerName,
+    holder: card.holder,
+    status: card.status,
+    disclosures,
+  })
   return {
     ok: true,
     data: {
       ...card,
-      photo: '',
+      photo: DEMO_PHOTO_SVG,
       package: {
-        t: 'ktm',
-        v: 1,
         cardId: card.cardId,
-        programId: programIdOf(user.program ?? KSA),
-        holder: card.holder,
-        semesterId: card.semester,
-        validUntil: card.validUntil,
-        studentStatus: card.status,
-        fields: {
-          name: student?.name ?? card.name,
-          nim: card.nim,
-          email: student?.email ?? '',
-          prodi: student?.prodi ?? '',
-          fakultas: student?.fakultas ?? '',
-          jenjang: student?.jenjang ?? 'S1',
-          angkatan: student?.angkatan ?? '2023',
-          campus: user.program === KSB ? 'Kampus Simulasi B' : 'Kampus Simulasi A',
-          foto: h32(0xf000 + card.cardId),
-        },
-        salts: {},
-        proof: [],
-      } as unknown as CardDetail['package'],
+        claims,
+        signature: DEMO_SIG,
+        disclosures,
+      },
     },
   }
 }

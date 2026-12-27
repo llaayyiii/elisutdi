@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { DEFAULT_REVEALED, encodeCardPackage, encodeDiplomaPackage, selectDisclosures, shareCard } from '@elise/credentials'
 import {
   demoAudit,
+  demoCardDetail,
   demoCards,
+  demoDiplomaDetail,
   demoDiplomas,
   demoDocuments,
   demoFees,
@@ -47,6 +50,19 @@ test('demo fallback dataset covers campus, student, and government modules consi
   assert.ok(demoGrades(KSA, 20242).graduations.length === 1)
   assert.equal(demoDiplomas(adminKsa).length, 1)
   assert.equal(demoDiplomas(siti)[0]?.nim, '2305110002')
+  const diploma = demoDiplomaDetail(siti, 1)
+  assert.equal(diploma.ok, true)
+  if (diploma.ok) {
+    assert.ok(encodeDiplomaPackage(selectDisclosures(diploma.data.package, [])).length > 20)
+    assert.ok(encodeDiplomaPackage(selectDisclosures(diploma.data.package, [0, 1])).length > 20)
+  }
+  const dimas: PortalUser = { ...siti, id: 3, login: '2305110003', nim: '2305110003', name: 'Dimas Pratama' }
+  const card = demoCardDetail(dimas, 1)
+  assert.equal(card.ok, true)
+  if (card.ok) {
+    assert.ok(encodeCardPackage(shareCard(card.data.package, DEFAULT_REVEALED)).length > 20)
+    assert.equal(card.data.package.claims.issuer.length, 42)
+  }
   assert.ok(demoCards(adminKsa).length >= 1)
   assert.ok(demoDocuments(KSA).length >= 1)
   assert.ok(demoObjections(adminKsa).length >= 1)
