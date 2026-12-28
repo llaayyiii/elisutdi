@@ -8,7 +8,6 @@ import { LanguageToggle } from '@/components/language-toggle'
 import { ThemeToggle } from '@/components/theme'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import { config } from '@/lib/config'
 import { demoSimActive } from '@/lib/demo-mode'
 import { lookupDemoCard, lookupDemoDiploma, parseCardFieldsParam, parseCoursesParam } from '@/lib/demo-verify'
 import { getI18n } from '@/lib/i18n'
@@ -37,8 +36,6 @@ export default async function DemoVerifyPage({ params, searchParams }: Props) {
   const diploma = kind === 'ijazah' ? lookupDemoDiploma(id) : null
   const card = kind === 'ktm' ? lookupDemoCard(id) : null
   if (!diploma && !card) notFound()
-
-  const verifierUrl = config().verifierUrl
 
   return (
     <div className="min-h-svh bg-background">
@@ -210,12 +207,12 @@ export default async function DemoVerifyPage({ params, searchParams }: Props) {
           })()}
 
         <div className="flex flex-wrap gap-3">
-          <Link href="/" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+          <Link href="/verifikasi" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+            {isId ? 'Lihat semua contoh verifikasi' : 'View all demo checks'}
+          </Link>
+          <Link href="/" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             {isId ? 'Kembali ke beranda ELISE' : 'Back to ELISE home'}
           </Link>
-          <a href={verifierUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            {isId ? 'Buka verifikasi publik (chain asli)' : 'Open public verifier (live chain)'}
-          </a>
         </div>
       </main>
     </div>

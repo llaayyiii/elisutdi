@@ -169,12 +169,19 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     .filter(n => Number.isInteger(n) && n > 0)
     .sort((a, b) => a - b)
   const onVercel = env.VERCEL === '1'
+  const demo = env.ELISE_DEMO ? env.ELISE_DEMO === '1' : onVercel
+  const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || env.VERCEL_URL?.trim()
+  const defaultVerifier = onVercel
+    ? demo
+      ? `https://${vercelHost || 'elisutdi.vercel.app'}/verifikasi`
+      : 'https://verify.utdi.me'
+    : 'http://127.0.0.1:5173'
   return {
     sessionSecret: sessionSecretOf(env),
     dataDir: env.ELISE_DATA_DIR?.trim() || (onVercel ? join(tmpdir(), 'elise-data') : '.data'),
     // Default to demo mode on Vercel when ELISE_DEMO is unset so demo accounts are seeded and shown on /masuk.
     // Set ELISE_DEMO=0 explicitly in Vercel Environment Variables to disable it.
-    demo: env.ELISE_DEMO ? env.ELISE_DEMO === '1' : onVercel,
+    demo,
     demoPassword: env.ELISE_DEMO_PASSWORD?.trim() || 'elise2026',
     cookieSecure: env.ELISE_COOKIE_SECURE ? env.ELISE_COOKIE_SECURE === '1' : env.NODE_ENV === 'production',
     campuses,
@@ -187,7 +194,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     ai: service('AI_ASSISTANT_URL', 'AI_ASSISTANT_SECRET'),
     scanner: service('SCANNER_URL', 'SCANNER_SECRET'),
     verifyApi: service('VERIFY_API_URL', 'VERIFY_API_SECRET'),
-    verifierUrl: `${trimSlash(env.VERIFIER_URL?.trim() || (onVercel ? 'https://verify.utdi.me' : 'http://127.0.0.1:5173'))}/`,
+    verifierUrl: `${trimSlash(env.VERIFIER_URL?.trim() || defaultVerifier)}/`,
     privyAppId: privyAppIdOf(env.PRIVY_APP_ID),
     chain: rpcUrl ? { rpcUrl, chainId: Number(need(env, 'CONSORTIUM_CHAIN_ID')), deployment: need(env, 'CONSORTIUM_DEPLOYMENT') } : null,
     semesters,

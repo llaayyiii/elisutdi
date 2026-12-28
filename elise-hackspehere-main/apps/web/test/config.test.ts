@@ -164,7 +164,13 @@ test('config: the public chain for /transparansi (optional)', () => {
 
 test('config: Vercel defaults demo mode on unless ELISE_DEMO=0 is set', () => {
   assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1' }).demo, true)
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1' }).verifierUrl, 'https://elisutdi.vercel.app/verifikasi/')
+  assert.equal(
+    parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'custom.vercel.app' }).verifierUrl,
+    'https://custom.vercel.app/verifikasi/',
+  )
   assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', ELISE_DEMO: '0' }).demo, false)
+  assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', ELISE_DEMO: '0' }).verifierUrl, 'https://verify.utdi.me/')
   assert.equal(parseConfig({ ELISE_SESSION_SECRET: S, VERCEL: '1', ELISE_DEMO: '1' }).demo, true)
   assert.equal(parseConfig({ ELISE_SESSION_SECRET: S }).demo, false)
 })
